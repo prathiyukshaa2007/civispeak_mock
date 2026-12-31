@@ -1,4 +1,5 @@
 import 'package:civispeak/app.dart';
+import 'package:civispeak/core/utils/app_error_handler.dart';
 import 'package:civispeak/firebase_options.dart';
 import 'package:civispeak/screens/admin_dashboard_screen.dart';
 import 'package:civispeak/services/auth_service.dart';
@@ -6,6 +7,8 @@ import 'package:civispeak/services/connection_service.dart';
 import 'package:civispeak/services/firebase_bootstrap.dart';
 import 'package:civispeak/services/firestore_service.dart';
 import 'package:civispeak/services/notification_service.dart';
+import 'package:civispeak/widgets/error_state_view.dart';
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -568,5 +571,61 @@ void main() {
     await tester.tap(find.text('Approve').first);
     await tester.pumpAndSettle();
     expect(find.text('Approved'), findsOneWidget);
+  });
+
+  test('AppErrorHandler maps network, auth, and database failures', () {
+    expect(
+      AppErrorHandler.friendlyMessage(Exception('SocketException: failed host lookup')),
+      AppErrorHandler.networkMessage,
+    );
+    expect(
+      AppErrorHandler.friendlyMessage(
+        fb_auth.FirebaseAuthException(code: 'network-request-failed'),
+      ),
+      AppErrorHandler.networkMessage,
+    );
+    expect(
+      AppErrorHandler.friendlyMessage(
+        fb_auth.FirebaseException(
+          plugin: 'cloud_firestore',
+          code: 'permission-denied',
+        ),
+      ),
+      AppErrorHandler.permissionDeniedMessage,
+    );
+    expect(
+      AppErrorHandler.friendlyMessage(
+        fb_auth.FirebaseException(
+          plugin: 'cloud_firestore',
+          code: 'unavailable',
+        ),
+      ),
+      AppErrorHandler.databaseUnavailableMessage,
+    );
+  });
+
+  testWidgets('ErrorStateView displays friendly message and triggers retry', (
+    WidgetTester tester,
+  ) async {
+    var retried = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ErrorStateView(
+            title: 'Connection Issue',
+            message: AppErrorHandler.networkMessage,
+            onRetry: () => retried = true,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Connection Issue'), findsOneWidget);
+    expect(find.text(AppErrorHandler.networkMessage), findsOneWidget);
+
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    expect(retried, isTrue);
   });
 }

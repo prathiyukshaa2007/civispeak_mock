@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utils/app_error_handler.dart';
 import 'firebase_bootstrap.dart';
 import 'firestore_service.dart';
 
@@ -177,9 +178,9 @@ class AuthService extends ChangeNotifier {
         notifyListeners();
         return const AuthResult.ok();
       } on fb_auth.FirebaseAuthException catch (error) {
-        return AuthResult.error(
-          error.message ?? 'Unable to sign in with Firebase Authentication.',
-        );
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
+      } catch (error) {
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
       }
     }
 
@@ -225,9 +226,9 @@ class AuthService extends ChangeNotifier {
         notifyListeners();
         return const AuthResult.ok();
       } on fb_auth.FirebaseAuthException catch (error) {
-        return AuthResult.error(
-          error.message ?? 'Unable to create account with Firebase.',
-        );
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
+      } catch (error) {
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
       }
     }
 
@@ -286,8 +287,12 @@ class AuthService extends ChangeNotifier {
 
     final fbAuth = _firebaseAuth;
     if (fbAuth?.currentUser != null) {
-      await fbAuth!.currentUser!.updateDisplayName(updatedUser.name);
-      await _firestoreService.saveUserProfile(updatedUser);
+      try {
+        await fbAuth!.currentUser!.updateDisplayName(updatedUser.name);
+        await _firestoreService.saveUserProfile(updatedUser);
+      } catch (error) {
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
+      }
     }
 
     _accounts[normalizedNew] = (
@@ -310,9 +315,9 @@ class AuthService extends ChangeNotifier {
       try {
         await fbAuth.sendPasswordResetEmail(email: normalized);
       } on fb_auth.FirebaseAuthException catch (error) {
-        return AuthResult.error(
-          error.message ?? 'Could not send password reset email.',
-        );
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
+      } catch (error) {
+        return AuthResult.error(AppErrorHandler.friendlyMessage(error));
       }
     }
     return const AuthResult.ok();
