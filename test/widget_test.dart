@@ -2,6 +2,7 @@ import 'package:civispeak/app.dart';
 import 'package:civispeak/firebase_options.dart';
 import 'package:civispeak/services/auth_service.dart';
 import 'package:civispeak/services/firebase_bootstrap.dart';
+import 'package:civispeak/services/firestore_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -481,5 +482,19 @@ void main() {
     expect(DefaultFirebaseOptions.isConfigured, isFalse);
     final initialized = await FirebaseBootstrap.initialize();
     expect(initialized, isFalse);
+  });
+
+  test('FirestoreService defines collections and handles offline CRUD safely', () async {
+    expect(FirestoreService.usersCollection, 'users');
+    expect(FirestoreService.opportunitiesCollection, 'opportunities');
+    expect(
+      FirestoreService.participantRequestsCollection,
+      'participant_requests',
+    );
+
+    final firestore = FirestoreService();
+    expect(await firestore.getUser('citizen@civispeak.org'), isNull);
+    expect(await firestore.getOpportunities(), isEmpty);
+    expect(await firestore.getParticipantRequests(), isEmpty);
   });
 }
