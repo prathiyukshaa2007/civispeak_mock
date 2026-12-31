@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../data/sample_language_opportunities.dart';
 import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
+import '../models/language_opportunity.dart';
 import '../widgets/issue_card.dart';
+import '../widgets/language_opportunity_card.dart';
 import '../widgets/service_opportunity_card.dart';
 import 'project_details_screen.dart';
 
@@ -28,6 +31,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   final _searchController = TextEditingController();
   String _query = '';
   String _selectedCategory = 'All';
+  String _selectedLanguageCategory = 'All';
   bool _sortByVotes = true;
 
   @override
@@ -63,11 +67,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
   int _countForCategory(String category) =>
       widget.issues.where((issue) => issue.category == category).length;
 
+  List<LanguageOpportunity> get _languageResults {
+    final normalized = _query.trim().toLowerCase();
+    return languagePracticeOpportunities.where((item) {
+      final matchesCategory = _selectedLanguageCategory == 'All' ||
+          item.category == _selectedLanguageCategory;
+      final matchesQuery = normalized.isEmpty ||
+          item.title.toLowerCase().contains(normalized) ||
+          item.language.toLowerCase().contains(normalized) ||
+          item.category.toLowerCase().contains(normalized) ||
+          item.description.toLowerCase().contains(normalized);
+      return matchesCategory && matchesQuery;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final results = _results;
+    final languageResults = _languageResults;
 
     return Scaffold(
       appBar: AppBar(
@@ -104,7 +123,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 controller: _searchController,
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
-                  hintText: 'Search issues, streets, or topics...',
+                  hintText: 'Search language practice, issues, or topics...',
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: AppTheme.primaryBlue,
@@ -123,6 +142,116 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.translate_rounded,
+                    size: 18,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Language Practice Opportunities',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${languageResults.length} found',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppTheme.primaryBlue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 52,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                scrollDirection: Axis.horizontal,
+                itemCount: languagePracticeCategories.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = languagePracticeCategories[index];
+                  final isSelected = category == _selectedLanguageCategory;
+                  return ChoiceChip(
+                    label: Text(category),
+                    selected: isSelected,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      setState(() => _selectedLanguageCategory = category);
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+          if (languageResults.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.search_off_rounded,
+                        color: AppTheme.primaryBlue,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'No language practice sessions match your search.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              sliver: SliverList.separated(
+                itemCount: languageResults.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final item = languageResults[index];
+                  return LanguageOpportunityCard(
+                    opportunity: item,
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Joined preview for "${item.title}"'),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),

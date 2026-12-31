@@ -216,7 +216,7 @@ void main() {
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Topics'), findsOneWidget);
+    expect(find.text('Language Practice Opportunities'), findsOneWidget);
 
     await tester.tap(find.text('Requests'));
     await tester.pumpAndSettle();
@@ -288,5 +288,25 @@ void main() {
 
     expect(find.text('Jordan Lee'), findsOneWidget);
     expect(find.text('jordan@civispeak.org'), findsOneWidget);
+  });
+
+  testWidgets('Explore filters language practice opportunities by category', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Language Practice Opportunities'), findsOneWidget);
+    expect(find.text('Town Hall Speaking Circle'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Writing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Public Form & Letter Workshop'), findsOneWidget);
+    expect(find.text('Town Hall Speaking Circle'), findsNothing);
   });
 }
