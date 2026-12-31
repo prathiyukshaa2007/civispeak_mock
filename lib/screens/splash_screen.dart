@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../services/auth_service.dart';
+import 'auth/login_screen.dart';
 import 'main_shell.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -89,9 +91,14 @@ class _SplashScreenState extends State<SplashScreen>
     _navigated = true;
     _navigationTimer?.cancel();
 
+    final auth = AuthScope.of(context);
+    final destination = auth.isAuthenticated
+        ? const MainShell()
+        : const LoginScreen();
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => const MainShell(),
+        pageBuilder: (_, _, _) => destination,
         transitionDuration: const Duration(milliseconds: 450),
         transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),

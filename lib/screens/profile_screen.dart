@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import '../models/civic_issue.dart';
+import '../services/auth_service.dart';
+import 'auth/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -31,10 +33,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
       .where((issue) => issue.status == IssueStatus.resolved)
       .length;
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log Out'),
+        content: const Text(
+          'Are you sure you want to sign out of your CiviSpeak account?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true || !context.mounted) return;
+
+    AuthScope.of(context).signOut();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final user = AuthScope.of(context).currentUser;
+    final displayName = user?.name ?? 'Civic Member';
+    final displayDistrict = user?.district ?? 'Downtown District';
+    final displayEmail = user?.email ?? 'citizen@civispeak.org';
 
     return Scaffold(
       appBar: AppBar(
@@ -90,32 +126,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Civic Member',
-                            style: TextStyle(
+                            displayName,
+                            style: const TextStyle(
                               color: AppTheme.white,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          SizedBox(height: 3),
+                          const SizedBox(height: 2),
+                          Text(
+                            displayEmail,
+                            style: const TextStyle(
+                              color: Color(0xFFEFF6FF),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.location_on_rounded,
                                 size: 14,
                                 color: Color(0xFFDBEAFE),
                               ),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Text(
-                                'Downtown District',
-                                style: TextStyle(
+                                displayDistrict,
+                                style: const TextStyle(
                                   color: Color(0xFFDBEAFE),
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -252,6 +297,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () => _confirmLogout(context),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFB91C1C),
+              side: const BorderSide(color: Color(0xFFFECACA)),
+              backgroundColor: const Color(0xFFFEF2F2),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: const Icon(Icons.logout_rounded),
+            label: const Text(
+              'Log Out',
+              style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],

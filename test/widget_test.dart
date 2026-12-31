@@ -1,9 +1,18 @@
 import 'package:civispeak/app.dart';
+import 'package:civispeak/services/auth_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+AuthService _signedInAuth() => AuthService(
+  initialUser: const AuthUser(
+    name: 'Civic Member',
+    email: 'citizen@civispeak.org',
+    district: 'Downtown District',
+  ),
+);
+
 void main() {
-  testWidgets('Splash screen displays logo, tagline, and loading animation', (
+  testWidgets('Splash screen displays logo, tagline, and fades to login', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CiviSpeakApp());
@@ -17,13 +26,107 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('Can sign in with demo email and password', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'citizen@civispeak.org',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'password123',
+    );
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Community Pulse'), findsOneWidget);
+  });
+
+  testWidgets('Can register a new account and sign out from Profile', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Alex Morgan',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'alex@civispeak.org',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'District / Neighborhood'),
+      'Westside',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'secure123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Confirm Password'),
+      'secure123',
+    );
+
+    final submitButton = find.widgetWithText(FilledButton, 'Create Account');
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Pulse'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alex Morgan'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Log Out'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Log Out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('Password recovery sends reset confirmation', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'citizen@civispeak.org',
+    );
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recovery Email Sent'), findsOneWidget);
   });
 
   testWidgets('CiviSpeak home screen renders and filters issues', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
 
     final homeScrollable = find.byType(Scrollable).first;
     expect(find.text('CiviSpeak'), findsOneWidget);
@@ -73,7 +176,9 @@ void main() {
   testWidgets('Can submit a new civic issue report', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
 
     await tester.tap(find.text('Report Issue'));
     await tester.pumpAndSettle();
@@ -105,7 +210,9 @@ void main() {
   testWidgets('Bottom navigation switches between all four tabs', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
@@ -127,7 +234,9 @@ void main() {
   testWidgets('Tapping a service opportunity opens Project Details screen', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
 
     await tester.scrollUntilVisible(
       find.text('Smart Road & Pothole Repair Program'),
