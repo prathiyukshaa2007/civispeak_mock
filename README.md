@@ -2,75 +2,83 @@
 
 **Your voice for a better community.**
 
-CiviSpeak is a modern Flutter application built with a **blue, white, and grey** Material 3 design system that connects residents with government service opportunities, civic issue reporting, language practice sessions, participant connections, and community updates.
+| Property | Value |
+| --- | --- |
+| **App Name** | CiviSpeak |
+| **App ID (Android)** | `com.civispeak.civispeak` |
+| **Version** | `1.0.0+1` |
+| **Framework** | Flutter `3.50.4` (stable) / Dart `3.14.4` |
+| **Platforms** | Android (`minSdk 24`, `targetSdk 36`), Web, Windows |
+| **Design System** | Material 3 — Civic Blue, White & Slate Grey |
+| **Repository** | https://github.com/prathiyukshaa2007/civispeak_mock.git |
 
-## Features
+## App Description
 
-- **Animated Splash Screen**: Branded CiviSpeak logo with pulsing halo rings, tagline, and smooth wave loading animation transitioning into Login or Home.
-- **Authentication & Recovery**: Email/password Login, Account Registration, Password Recovery, and Logout powered by Firebase Authentication with seamless local demo fallback.
-- **Home Dashboard**: Welcome banner with **Community Pulse** metrics (`Open`, `Active`, `Resolved`, total upvotes), **Quick Access** feature cards, **Government Service Opportunities**, **Service Categories**, and civic issue feed.
-- **Project Details**: Dedicated view for Government Service Opportunities displaying **Domain**, **Department**, **Description**, and **Outcome**.
-- **Explore Opportunities**: Language practice sessions with live search and category filter chips (`All`, `Speaking`, `Writing`, `Reading`, `Civic Terms`, `Conversation`).
-- **Post Opportunity Form**: Create and save new practice opportunities with **Title**, **Category**, **Language**, **Location**, and **Description** fields.
-- **Opportunity Details & Connect**: Displays **Requirements**, **Availability**, **Schedule**, live participant count, and a **Connect with Participants** action.
-- **Participant Connections & Request Tracking**: Send and receive connection requests with **Accept** / **Reject** controls, status summary cards (`Pending`, `Accepted`, `Rejected`), filter chips, request dates, and update notes.
-- **Application-Wide Search**: Accessible from the AppBar on all four main tabs; searches opportunities, government services, and civic reports by **title** with dynamic **Language** and **Location** filters.
-- **In-App Notifications**: Bell icon with live unread badge, filter chips (`All`, `Unread`, `Read`), tap-to-mark-read, and **Mark all read**.
-- **Editable User Profile**: Displays profile image/avatar, name, email, and district with an **Edit Profile** screen and avatar preset selector.
-- **Role-Restricted Admin Dashboard**: Accessible only to administrators; displays activity statistics, user directory, and opportunity moderation (**Approve** / **Remove**).
-- **Cloud Firestore & Security Rules**: Complete CRUD service for `users`, `opportunities`, and `participant_requests` plus production-ready `firestore.rules`.
+CiviSpeak is a civic engagement and community communication Flutter application designed to help residents discover government service opportunities, report local issues, join language practice sessions, connect with fellow participants, and track every request transparently.
 
-## Tech Stack
+The app features a consistent **blue, white, and grey** Material 3 interface, smooth animations and transitions, centralized error handling for network and database failures, and a Firebase-ready architecture (`FirebaseAuth` + `Cloud Firestore`) with an automatic offline demo fallback so it works seamlessly out of the box.
 
-- **Framework**: Flutter `3.50.4` (stable) / Dart `3.14.4`
-- **UI**: Material 3 (`material_ui: ^1.1.0`)
-- **Backend**: Firebase Core, Firebase Authentication, Cloud Firestore
-- **Platforms**: Android, Web, Windows
+## Complete Features
+
+1. **Animated Splash Screen**
+   - Branded CiviSpeak logo emblem with pulsing concentric halo rings
+   - Smooth fade/slide title, tagline pill, and 3-dot wave loading animation
+   - Auto-routes to Login or Home depending on authentication state
+2. **Authentication & Account Recovery**
+   - Email & password Sign In and Registration with live validation
+   - Password Recovery screen with confirmation feedback
+   - Logout confirmation dialog from the Profile screen
+   - Firebase Authentication integration with local demo mode fallback
+3. **Home Dashboard**
+   - Personalized welcome banner (`Welcome back, Civic Member`) and **Community Pulse** metrics
+   - 2×2 **Quick Access** feature cards (`Submit Report`, `Explore Services`, `My Requests`, `My Profile`)
+   - **Government Service Opportunities** carousel and **Service Categories** filters
+   - Civic issue feed with upvoting and issue detail view
+4. **Project Details Screen**
+   - Dedicated view for every Government Service Opportunity displaying **Domain**, **Department**, **Description**, and **Outcome**
+5. **Explore Language Practice Opportunities**
+   - Live search bar and category filter chips (`All`, `Speaking`, `Writing`, `Reading`, `Civic Terms`, `Conversation`)
+   - Cards highlighting language, level, schedule, location, and expected outcome
+6. **Opportunity Posting Form**
+   - Validated **Title**, **Category**, **Language**, **Location**, and **Description** fields
+   - Immediately saves newly posted opportunities into app state and Firestore
+7. **Opportunity Details & Connect**
+   - Displays **Requirements**, **Availability**, **Schedule**, and live participant count
+   - **Connect with Participants** action creating tracked outgoing requests
+8. **Participant Connections & Request Tracking**
+   - Send and receive connection requests with **Accept** and **Reject** options
+   - Status summary cards (`Pending`, `Accepted`, `Rejected`) and filter chips
+   - Formatted **Requested** and **Updated** dates with status update notes
+9. **Application-Wide Search**
+   - Accessible from the AppBar on all four main tabs
+   - Searches opportunities, government services, and civic reports by **title**
+   - Dynamic **Language** and **Location** filter chips
+10. **In-App Notification System**
+    - Bell icon with live unread badge counter
+    - Filter chips (`All`, `Unread`, `Read`), tap-to-mark-read, and **Mark all read**
+    - Automatic alerts when new civic or connection requests are created
+11. **Editable User Profile**
+    - Displays profile image/avatar, name, email, and district
+    - **Edit Profile** screen with selectable avatar presets and email validation
+12. **Role-Restricted Admin Dashboard**
+    - Accessible only to administrators (`isAdmin`)
+    - Activity statistics (`Users`, `Opportunities`, `Pending`, `Civic Issues`, `Unread Alerts`)
+    - User directory and opportunity moderation (**Approve** / **Remove**)
+13. **Cloud Firestore Database & Security Rules**
+    - Full CRUD service for `users`, `opportunities`, and `participant_requests`
+    - Strict `firestore.rules` protecting user profiles, requests, and admin-only actions
+14. **Design System, Animations & Error Handling**
+    - Consistent `TextTheme`, color tokens, `AppPageRoute`, and `FadeSlideIn` animations
+    - Centralized `AppErrorHandler` and `ErrorStateView` for internet, auth, and database failures
 
 ## Demo Accounts (Local Mode)
 
-When `lib/firebase_options.dart` contains placeholder credentials, CiviSpeak automatically runs in offline demo mode:
+When `lib/firebase_options.dart` contains placeholder credentials, CiviSpeak runs cleanly in local demo mode:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Citizen | `citizen@civispeak.org` | `password123` |
 | Admin | `admin@civispeak.org` | `admin123` |
-
-## Project Structure
-
-```text
-lib/
-├── main.dart                          # App entry point & Firebase bootstrap
-├── app.dart                           # Root widget, themes, and InheritedNotifier scopes
-├── firebase_options.dart              # Firebase platform configuration (replace via FlutterFire)
-├── core/
-│   ├── constants/app_constants.dart   # App strings, categories, and icon mappings
-│   └── theme/app_theme.dart           # Blue, white, and grey Material 3 theme
-├── data/
-│   ├── sample_issues.dart             # Seed civic issue reports
-│   ├── sample_language_opportunities.dart
-│   └── sample_services.dart           # Seed government service opportunities
-├── models/                            # Domain models (issues, services, opportunities, requests, notifications)
-├── services/                          # AuthService, ConnectionService, NotificationService, FirestoreService, FirebaseBootstrap
-├── widgets/                           # Reusable cards and badges
-└── screens/
-    ├── auth/                          # Login, Register, Forgot Password
-    ├── splash_screen.dart
-    ├── main_shell.dart                # Bottom navigation shell (Home, Explore, Requests, Profile)
-    ├── home_screen.dart
-    ├── explore_screen.dart
-    ├── post_opportunity_screen.dart
-    ├── opportunity_details_screen.dart
-    ├── project_details_screen.dart
-    ├── requests_screen.dart
-    ├── search_screen.dart
-    ├── notifications_screen.dart
-    ├── profile_screen.dart
-    ├── edit_profile_screen.dart
-    ├── report_issue_screen.dart
-    ├── issue_detail_screen.dart
-    └── admin_dashboard_screen.dart
-```
 
 ## Getting Started
 
@@ -78,23 +86,27 @@ lib/
 # Install dependencies
 flutter pub get
 
-# Run static analysis
+# Static analysis
 flutter analyze
 
-# Run all automated tests
+# Run automated tests (21 tests)
 flutter test
 
-# Run the app (Chrome or Android emulator)
+# Run on Chrome or Android
 flutter run -d chrome
 flutter run
+
+# Build release Android APK
+flutter build apk --release
 ```
 
-## Firebase Configuration
+## Documentation
 
-See [FIREBASE_SETUP.md](FIREBASE_SETUP.md) for configuring a live Firebase project and [FIRESTORE_SCHEMA.md](FIRESTORE_SCHEMA.md) for the database schema and security rules (`firestore.rules`).
-
-To deploy security rules:
-
-```powershell
-firebase deploy --only firestore:rules
-```
+- [FIREBASE_SETUP.md](FIREBASE_SETUP.md) — Connect your live Firebase project
+- [FIRESTORE_SCHEMA.md](FIRESTORE_SCHEMA.md) — Firestore collections, fields, and CRUD methods
+- [firestore.rules](firestore.rules) — Production Firestore Security Rules
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — App architecture and state flow
+- [docs/FIREBASE_RULES_GUIDE.md](docs/FIREBASE_RULES_GUIDE.md) — Security rule explanation
+- [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) — Pre-release checklist
+- [CHANGELOG.md](CHANGELOG.md) — Release history
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines
