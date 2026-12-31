@@ -447,4 +447,31 @@ void main() {
     expect(find.text('Civic Vocabulary & Rights Club'), findsOneWidget);
     expect(find.text('Town Hall Speaking Circle'), findsNothing);
   });
+
+  testWidgets('In-app notifications display read/unread and mark as read', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Unread (2)'), findsOneWidget);
+    expect(find.text('Read (1)'), findsOneWidget);
+
+    await tester.tap(find.text('New request from Maya Patel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unread (1)'), findsOneWidget);
+    expect(find.text('Read (2)'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unread (0)'), findsOneWidget);
+    expect(find.text('Read (3)'), findsOneWidget);
+  });
 }

@@ -5,9 +5,11 @@ import '../data/sample_issues.dart';
 import '../data/sample_language_opportunities.dart';
 import '../models/civic_issue.dart';
 import '../models/language_opportunity.dart';
+import '../services/notification_service.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'issue_detail_screen.dart';
+import 'notifications_screen.dart';
 import 'post_opportunity_screen.dart';
 import 'profile_screen.dart';
 import 'report_issue_screen.dart';
@@ -52,6 +54,11 @@ class _MainShellState extends State<MainShell> {
       _selectedIndex = 0;
     });
 
+    NotificationScope.of(context).notifyNewRequest(
+      title: 'New civic request submitted',
+      message: '"${newIssue.title}" has been added to tracking.',
+    );
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Row(
@@ -86,6 +93,14 @@ class _MainShellState extends State<MainShell> {
             Text('Opportunity posted and saved.'),
           ],
         ),
+      ),
+    );
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const NotificationsScreen(),
       ),
     );
   }
@@ -137,6 +152,7 @@ class _MainShellState extends State<MainShell> {
         onReportIssue: _openReportIssue,
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
         onOpenSearch: _openSearch,
+        onOpenNotifications: _openNotifications,
       ),
       ExploreScreen(
         issues: _issues,

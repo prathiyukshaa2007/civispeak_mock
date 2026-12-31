@@ -4,6 +4,7 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
 import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
+import '../services/notification_service.dart';
 import '../widgets/issue_card.dart';
 import '../widgets/service_opportunity_card.dart';
 import 'project_details_screen.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends StatefulWidget {
     required this.onReportIssue,
     this.onNavigateTab,
     this.onOpenSearch,
+    this.onOpenNotifications,
   });
 
   final List<CivicIssue> issues;
@@ -25,6 +27,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onReportIssue;
   final ValueChanged<int>? onNavigateTab;
   final VoidCallback? onOpenSearch;
+  final VoidCallback? onOpenNotifications;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -51,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final filtered = _filteredIssues;
+    final unreadCount = NotificationScope.of(context).unreadCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -98,6 +102,20 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (widget.onOpenNotifications != null)
+            IconButton(
+              onPressed: widget.onOpenNotifications,
+              tooltip: 'Notifications',
+              icon: Badge(
+                isLabelVisible: unreadCount > 0,
+                label: Text('$unreadCount'),
+                backgroundColor: AppTheme.primaryBlue,
+                child: const Icon(
+                  Icons.notifications_outlined,
+                  color: AppTheme.primaryBlue,
+                ),
+              ),
+            ),
           if (widget.onOpenSearch != null)
             IconButton(
               onPressed: widget.onOpenSearch,

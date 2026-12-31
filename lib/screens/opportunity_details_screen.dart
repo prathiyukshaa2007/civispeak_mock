@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../models/language_opportunity.dart';
 import '../services/connection_service.dart';
+import '../services/notification_service.dart';
 
 class OpportunityDetailsScreen extends StatefulWidget {
   const OpportunityDetailsScreen({
@@ -39,6 +40,10 @@ class _OpportunityDetailsScreenState extends State<OpportunityDetailsScreen> {
     if (!_isConnected) {
       connectionService.sendRequest(
         opportunityTitle: widget.opportunity.title,
+      );
+      NotificationScope.of(context).notifyNewRequest(
+        title: 'Connection request sent',
+        message: 'Sent a request for "${widget.opportunity.title}".',
       );
       setState(() => _isConnected = true);
     }
