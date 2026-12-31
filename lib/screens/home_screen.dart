@@ -14,12 +14,14 @@ class HomeScreen extends StatefulWidget {
     required this.onToggleUpvote,
     required this.onOpenDetail,
     required this.onReportIssue,
+    this.onNavigateTab,
   });
 
   final List<CivicIssue> issues;
   final ValueChanged<String> onToggleUpvote;
   final ValueChanged<CivicIssue> onOpenDetail;
   final VoidCallback onReportIssue;
+  final ValueChanged<int>? onNavigateTab;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -126,6 +128,64 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 children: [
                   const Icon(
+                    Icons.bolt_rounded,
+                    size: 18,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Quick Access',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 2.05,
+              children: [
+                _QuickAccessCard(
+                  icon: Icons.campaign_rounded,
+                  title: 'Submit Report',
+                  subtitle: 'Raise an issue',
+                  highlighted: true,
+                  onTap: widget.onReportIssue,
+                ),
+                _QuickAccessCard(
+                  icon: Icons.explore_rounded,
+                  title: 'Explore Services',
+                  subtitle: 'Browse opportunities',
+                  onTap: () => widget.onNavigateTab?.call(1),
+                ),
+                _QuickAccessCard(
+                  icon: Icons.assignment_rounded,
+                  title: 'My Requests',
+                  subtitle: 'Track live status',
+                  onTap: () => widget.onNavigateTab?.call(2),
+                ),
+                _QuickAccessCard(
+                  icon: Icons.person_rounded,
+                  title: 'My Profile',
+                  subtitle: 'Stats & alerts',
+                  onTap: () => widget.onNavigateTab?.call(3),
+                ),
+              ],
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: [
+                  const Icon(
                     Icons.account_balance_rounded,
                     size: 18,
                     color: AppTheme.primaryBlue,
@@ -179,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Row(
                 children: [
                   Text(
-                    'Browse by Category',
+                    'Service Categories',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
@@ -346,22 +406,31 @@ class _CivicHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Community Pulse',
+                      'Welcome back, Civic Member',
                       style: TextStyle(
                         color: Color(0xFFDBEAFE),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 0.4,
+                        letterSpacing: 0.2,
                       ),
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Shape your neighborhood together',
+                      'Community Pulse',
                       style: TextStyle(
                         color: AppTheme.white,
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        height: 1.2,
+                        height: 1.15,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Shape your neighborhood together',
+                      style: TextStyle(
+                        color: Color(0xFFEFF6FF),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
@@ -422,6 +491,93 @@ class _CivicHeroCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickAccessCard extends StatelessWidget {
+  const _QuickAccessCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.highlighted = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Material(
+      color: highlighted ? AppTheme.softBlue : colorScheme.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: highlighted
+                  ? AppTheme.blueTint
+                  : colorScheme.outlineVariant,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: highlighted ? AppTheme.primaryBlue : AppTheme.softBlue,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 19,
+                  color: highlighted ? AppTheme.white : AppTheme.primaryBlue,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -90,6 +90,7 @@ class _MainShellState extends State<MainShell> {
         onToggleUpvote: _toggleUpvote,
         onOpenDetail: _openIssueDetail,
         onReportIssue: _openReportIssue,
+        onNavigateTab: (index) => setState(() => _selectedIndex = index),
       ),
       ExploreScreen(
         issues: _issues,

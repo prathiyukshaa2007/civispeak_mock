@@ -25,11 +25,27 @@ void main() {
   ) async {
     await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
 
+    final homeScrollable = find.byType(Scrollable).first;
     expect(find.text('CiviSpeak'), findsOneWidget);
-    expect(find.text('Government Service Opportunities'), findsOneWidget);
+    expect(find.text('Welcome back, Civic Member'), findsOneWidget);
+    expect(find.text('Quick Access'), findsOneWidget);
+    expect(find.text('Explore Services'), findsOneWidget);
     expect(find.text('Report Issue'), findsOneWidget);
 
-    final homeScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Government Service Opportunities'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Government Service Opportunities'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Service Categories'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Service Categories'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('Streetlight outage near Central Park'),
       250,
