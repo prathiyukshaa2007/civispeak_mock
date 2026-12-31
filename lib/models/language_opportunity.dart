@@ -11,6 +11,7 @@ class LanguageOpportunity {
     required this.description,
     required this.outcome,
     required this.icon,
+    this.location = 'Community Center',
   });
 
   final String id;
@@ -22,4 +23,5 @@ class LanguageOpportunity {
   final String description;
   final String outcome;
   final IconData icon;
+  final String location;
 }

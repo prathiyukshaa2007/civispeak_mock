@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../data/sample_issues.dart';
+import '../data/sample_language_opportunities.dart';
 import '../models/civic_issue.dart';
+import '../models/language_opportunity.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'issue_detail_screen.dart';
+import 'post_opportunity_screen.dart';
 import 'profile_screen.dart';
 import 'report_issue_screen.dart';
 import 'requests_screen.dart';
@@ -19,6 +22,9 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   final List<CivicIssue> _issues = buildSampleIssues();
+  final List<LanguageOpportunity> _opportunities = List.of(
+    languagePracticeOpportunities,
+  );
   int _selectedIndex = 0;
 
   void _toggleUpvote(String issueId) {
@@ -52,6 +58,31 @@ class _MainShellState extends State<MainShell> {
             Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
             SizedBox(width: 8),
             Text('Issue submitted to CiviSpeak.'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openPostOpportunity() async {
+    final created = await Navigator.of(context).push<LanguageOpportunity>(
+      MaterialPageRoute(builder: (_) => const PostOpportunityScreen()),
+    );
+
+    if (created == null || !mounted) return;
+
+    setState(() {
+      _opportunities.insert(0, created);
+      _selectedIndex = 1;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
+            SizedBox(width: 8),
+            Text('Opportunity posted and saved.'),
           ],
         ),
       ),
@@ -94,8 +125,10 @@ class _MainShellState extends State<MainShell> {
       ),
       ExploreScreen(
         issues: _issues,
+        opportunities: _opportunities,
         onToggleUpvote: _toggleUpvote,
         onOpenDetail: _openIssueDetail,
+        onPostOpportunity: _openPostOpportunity,
       ),
       RequestsScreen(
         issues: _issues,

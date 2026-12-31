@@ -309,4 +309,42 @@ void main() {
     expect(find.text('Public Form & Letter Workshop'), findsOneWidget);
     expect(find.text('Town Hall Speaking Circle'), findsNothing);
   });
+
+  testWidgets('Can post and save a new opportunity in Explore', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Post'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Evening Civic Debate Group',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Location'),
+      'Central Library Room 2',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Description'),
+      'Friendly practice session for discussing local city updates.',
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Save Opportunity'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save Opportunity'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Evening Civic Debate Group'), findsOneWidget);
+    expect(find.text('Central Library Room 2'), findsOneWidget);
+  });
 }

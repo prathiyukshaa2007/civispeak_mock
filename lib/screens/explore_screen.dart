@@ -17,11 +17,15 @@ class ExploreScreen extends StatefulWidget {
     required this.issues,
     required this.onToggleUpvote,
     required this.onOpenDetail,
+    this.opportunities,
+    this.onPostOpportunity,
   });
 
   final List<CivicIssue> issues;
   final ValueChanged<String> onToggleUpvote;
   final ValueChanged<CivicIssue> onOpenDetail;
+  final List<LanguageOpportunity>? opportunities;
+  final VoidCallback? onPostOpportunity;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -68,14 +72,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
       widget.issues.where((issue) => issue.category == category).length;
 
   List<LanguageOpportunity> get _languageResults {
+    final source = widget.opportunities ?? languagePracticeOpportunities;
     final normalized = _query.trim().toLowerCase();
-    return languagePracticeOpportunities.where((item) {
+    return source.where((item) {
       final matchesCategory = _selectedLanguageCategory == 'All' ||
           item.category == _selectedLanguageCategory;
       final matchesQuery = normalized.isEmpty ||
           item.title.toLowerCase().contains(normalized) ||
           item.language.toLowerCase().contains(normalized) ||
           item.category.toLowerCase().contains(normalized) ||
+          item.location.toLowerCase().contains(normalized) ||
           item.description.toLowerCase().contains(normalized);
       return matchesCategory && matchesQuery;
     }).toList();
@@ -96,6 +102,22 @@ class _ExploreScreenState extends State<ExploreScreen> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
         ),
         actions: [
+          if (widget.onPostOpportunity != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: FilledButton.icon(
+                onPressed: widget.onPostOpportunity,
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                ),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('Post'),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: ActionChip(
