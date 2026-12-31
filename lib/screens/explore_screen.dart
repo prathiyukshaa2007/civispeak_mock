@@ -9,6 +9,7 @@ import '../models/language_opportunity.dart';
 import '../widgets/issue_card.dart';
 import '../widgets/language_opportunity_card.dart';
 import '../widgets/service_opportunity_card.dart';
+import 'opportunity_details_screen.dart';
 import 'project_details_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -264,9 +265,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   return LanguageOpportunityCard(
                     opportunity: item,
                     onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Joined preview for "${item.title}"'),
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              OpportunityDetailsScreen(opportunity: item),
                         ),
                       );
                     },

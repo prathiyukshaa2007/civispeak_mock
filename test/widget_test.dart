@@ -347,4 +347,34 @@ void main() {
     expect(find.text('Evening Civic Debate Group'), findsOneWidget);
     expect(find.text('Central Library Room 2'), findsOneWidget);
   });
+
+  testWidgets('Opportunity details displays requirements, availability, and connect', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Town Hall Speaking Circle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opportunity Details'), findsOneWidget);
+    expect(find.text('Requirements'), findsOneWidget);
+    expect(find.text('Availability'), findsOneWidget);
+    expect(find.text('12 joined'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Connect with Participants'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Connect with Participants'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('13 joined'), findsOneWidget);
+  });
 }
