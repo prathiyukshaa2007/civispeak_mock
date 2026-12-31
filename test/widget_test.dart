@@ -3,18 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Splash screen displays government service opportunities', (
+  testWidgets('Splash screen displays logo, tagline, and loading animation', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CiviSpeakApp());
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('CiviSpeak'), findsOneWidget);
-    expect(find.text('GOVERNMENT SERVICE OPPORTUNITIES'), findsOneWidget);
-    expect(find.text('Urban Infrastructure'), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Your voice for a better community'), findsOneWidget);
+    expect(find.text('Loading your community...'), findsOneWidget);
+    expect(find.byIcon(Icons.record_voice_over_rounded), findsOneWidget);
 
-    await tester.tap(find.text('Get Started'));
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     expect(find.text('Community Pulse'), findsOneWidget);
