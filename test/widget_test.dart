@@ -123,4 +123,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Community Pulse'), findsOneWidget);
   });
+
+  testWidgets('Tapping a service opportunity opens Project Details screen', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+
+    await tester.scrollUntilVisible(
+      find.text('Smart Road & Pothole Repair Program'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Smart Road & Pothole Repair Program'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Project Details'), findsOneWidget);
+    expect(find.text('Domain'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('Outcome'), findsOneWidget);
+    expect(find.text('Urban Infrastructure'), findsOneWidget);
+  });
 }

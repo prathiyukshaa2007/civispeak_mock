@@ -6,6 +6,7 @@ import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
 import '../widgets/service_opportunity_card.dart';
+import 'project_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -225,6 +226,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     ServiceOpportunityCard(
                       width: 286,
                       service: governmentServiceOpportunities[i],
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => ProjectDetailsScreen(
+                              service: governmentServiceOpportunities[i],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     if (i < governmentServiceOpportunities.length - 1)
                       const SizedBox(width: 12),

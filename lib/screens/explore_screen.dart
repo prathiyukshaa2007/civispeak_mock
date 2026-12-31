@@ -6,6 +6,7 @@ import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
 import '../widgets/service_opportunity_card.dart';
+import 'project_details_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
@@ -322,6 +323,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
               itemBuilder: (context, index) {
                 return ServiceOpportunityCard(
                   service: governmentServiceOpportunities[index],
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProjectDetailsScreen(
+                          service: governmentServiceOpportunities[index],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),

@@ -8,10 +8,12 @@ class ServiceOpportunityCard extends StatelessWidget {
     super.key,
     required this.service,
     this.width,
+    this.onTap,
   });
 
   final GovernmentServiceOpportunity service;
   final double? width;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +22,6 @@ class ServiceOpportunityCard extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
@@ -33,7 +34,15 @@ class ServiceOpportunityCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -148,6 +157,9 @@ class ServiceOpportunityCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }
