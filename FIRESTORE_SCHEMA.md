@@ -55,28 +55,17 @@ Document ID: request ID (`participant_requests/{id}`)
 
 **CRUD Methods**: `createParticipantRequest`, `getParticipantRequest`, `getParticipantRequests`, `watchParticipantRequests`, `updateParticipantRequest`, `updateParticipantRequestStatus`, `deleteParticipantRequest`
 
-## Suggested Security Rules (Starter)
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null;
-    }
-    match /opportunities/{opportunityId} {
-      allow read: if true;
-      allow create, update, delete: if request.auth != null;
-    }
-    match /participant_requests/{requestId} {
-      allow read, create, update, delete: if request.auth != null;
-    }
-    match /issues/{issueId} {
-      allow read: if true;
-      allow create, update, delete: if request.auth != null;
-    }
-    match /notifications/{notificationId} {
-      allow read, create, update, delete: if request.auth != null;
-    }
-  }
-}
+## Security Rules
+Production security rules live in [firestore.rules](firestore.rules) and are
+referenced by [firebase.json](firebase.json). They:
+- Require authentication (`request.auth != null`) for all database access.
+- Restrict `users/{userId}` profile reads and writes strictly to the account owner.
+- Restrict `participant_requests/{requestId}` access strictly to the sender or recipient and require new requests to start as `pending`.
+- Restrict `opportunities/{opportunityId}` updates/deletes to the owner.
+- Restrict `notifications/{notificationId}` access strictly to the owning user.
+- Default-deny all unmatched paths.
+
+Deploy rules with the Firebase CLI:
+```powershell
+firebase deploy --only firestore:rules
 ```
