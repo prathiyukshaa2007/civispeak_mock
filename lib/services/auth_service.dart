@@ -10,24 +10,28 @@ class AuthUser {
     required this.email,
     required this.district,
     this.avatarIndex = 0,
+    this.isAdmin = false,
   });
 
   final String name;
   final String email;
   final String district;
   final int avatarIndex;
+  final bool isAdmin;
 
   AuthUser copyWith({
     String? name,
     String? email,
     String? district,
     int? avatarIndex,
+    bool? isAdmin,
   }) {
     return AuthUser(
       name: name ?? this.name,
       email: email ?? this.email,
       district: district ?? this.district,
       avatarIndex: avatarIndex ?? this.avatarIndex,
+      isAdmin: isAdmin ?? this.isAdmin,
     );
   }
 }
@@ -113,12 +117,34 @@ class AuthService extends ChangeNotifier {
         district: 'Downtown District',
       ),
     ),
+    'admin@civispeak.org': (
+      password: 'admin123',
+      user: const AuthUser(
+        name: 'System Admin',
+        email: 'admin@civispeak.org',
+        district: 'City Hall',
+        avatarIndex: 2,
+        isAdmin: true,
+      ),
+    ),
   };
 
   AuthUser? _currentUser;
 
   AuthUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get isAdmin => _currentUser?.isAdmin ?? false;
+  List<AuthUser> get users =>
+      _accounts.values.map((record) => record.user).toList();
+
+  void removeUser(String email) {
+    if (!isAdmin) return;
+    final normalized = email.trim().toLowerCase();
+    final target = _accounts[normalized];
+    if (target == null || target.user.isAdmin) return;
+    _accounts.remove(normalized);
+    notifyListeners();
+  }
 
   static bool isValidEmail(String value) {
     final trimmed = value.trim();

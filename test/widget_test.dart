@@ -1,8 +1,11 @@
 import 'package:civispeak/app.dart';
 import 'package:civispeak/firebase_options.dart';
+import 'package:civispeak/screens/admin_dashboard_screen.dart';
 import 'package:civispeak/services/auth_service.dart';
+import 'package:civispeak/services/connection_service.dart';
 import 'package:civispeak/services/firebase_bootstrap.dart';
 import 'package:civispeak/services/firestore_service.dart';
+import 'package:civispeak/services/notification_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -496,5 +499,71 @@ void main() {
     expect(await firestore.getUser('citizen@civispeak.org'), isNull);
     expect(await firestore.getOpportunities(), isEmpty);
     expect(await firestore.getParticipantRequests(), isEmpty);
+  });
+
+  testWidgets('Admin dashboard restricts non-admin users', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      AuthScope(
+        authService: _signedInAuth(),
+        child: ConnectionScope(
+          connectionService: ConnectionService(),
+          child: NotificationScope(
+            notificationService: NotificationService(),
+            child: MaterialApp(
+              home: AdminDashboardScreen(
+                opportunities: const [],
+                issues: const [],
+                onRemoveOpportunity: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Access Restricted'), findsOneWidget);
+    expect(find.text('Activity Statistics'), findsNothing);
+  });
+
+  testWidgets('Admin user can open dashboard and view users and moderation', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final adminAuth = AuthService(
+      initialUser: const AuthUser(
+        name: 'System Admin',
+        email: 'admin@civispeak.org',
+        district: 'City Hall',
+        isAdmin: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: adminAuth),
+    );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin Dashboard'), findsOneWidget);
+    await tester.tap(find.text('Admin Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Activity Statistics'), findsOneWidget);
+    expect(find.textContaining('Opportunities Moderation'), findsOneWidget);
+    expect(find.text('Civic Member'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Approve').first,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Approve').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Approved'), findsOneWidget);
   });
 }

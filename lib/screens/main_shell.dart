@@ -7,6 +7,7 @@ import '../models/civic_issue.dart';
 import '../models/language_opportunity.dart';
 import '../services/firestore_service.dart';
 import '../services/notification_service.dart';
+import 'admin_dashboard_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'issue_detail_screen.dart';
@@ -103,6 +104,30 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _removeOpportunity(String id) {
+    setState(() {
+      _opportunities.removeWhere((item) => item.id == id);
+    });
+    _firestoreService.deleteOpportunity(id);
+  }
+
+  void _openAdminDashboard() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (context, setRouteState) => AdminDashboardScreen(
+            opportunities: _opportunities,
+            issues: _issues,
+            onRemoveOpportunity: (id) {
+              _removeOpportunity(id);
+              setRouteState(() {});
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openNotifications() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -180,6 +205,7 @@ class _MainShellState extends State<MainShell> {
         onOpenRequests: () => setState(() => _selectedIndex = 2),
         onReportIssue: _openReportIssue,
         onOpenSearch: _openSearch,
+        onOpenAdminDashboard: _openAdminDashboard,
       ),
     ];
 

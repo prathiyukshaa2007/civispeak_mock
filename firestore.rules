@@ -11,6 +11,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
     function isOwner(userId) {
       return isSignedIn() && (
         request.auth.uid == userId ||
@@ -53,10 +57,10 @@ service cloud.firestore {
     // their own profile document.
     // -------------------------------------------------------------------------
     match /users/{userId} {
-      allow read: if isOwner(userId);
+      allow read: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) && hasValidProfileData();
       allow update: if isOwner(userId) && hasValidProfileData();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
     // -------------------------------------------------------------------------
@@ -72,9 +76,9 @@ service cloud.firestore {
           request.resource.data.ownerId == request.auth.uid);
       allow update: if isSignedIn() &&
         hasValidOpportunityData() &&
-        resource.data.ownerId == request.auth.uid;
+        (resource.data.ownerId == request.auth.uid || isAdmin());
       allow delete: if isSignedIn() &&
-        resource.data.ownerId == request.auth.uid;
+        (resource.data.ownerId == request.auth.uid || isAdmin());
     }
 
     // -------------------------------------------------------------------------

@@ -256,7 +256,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Demo account: citizen@civispeak.org / password123',
+                      'Demo citizen: citizen@civispeak.org / password123\n'
+                      'Demo admin: admin@civispeak.org / admin123',
                       style: TextStyle(
                         color: AppTheme.deepBlue,
                         fontSize: 12,

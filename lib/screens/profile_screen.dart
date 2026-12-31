@@ -14,12 +14,14 @@ class ProfileScreen extends StatefulWidget {
     required this.onOpenRequests,
     required this.onReportIssue,
     this.onOpenSearch,
+    this.onOpenAdminDashboard,
   });
 
   final List<CivicIssue> issues;
   final VoidCallback onOpenRequests;
   final VoidCallback onReportIssue;
   final VoidCallback? onOpenSearch;
+  final VoidCallback? onOpenAdminDashboard;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -305,6 +307,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: 'Help improve your neighborhood',
                   onTap: widget.onReportIssue,
                 ),
+                if (user?.isAdmin == true &&
+                    widget.onOpenAdminDashboard != null) ...[
+                  Divider(height: 1, color: colorScheme.outlineVariant),
+                  _ActionTile(
+                    icon: Icons.admin_panel_settings_rounded,
+                    title: 'Admin Dashboard',
+                    subtitle: 'Manage users, statistics, and moderation',
+                    onTap: widget.onOpenAdminDashboard!,
+                  ),
+                ],
               ],
             ),
           ),
