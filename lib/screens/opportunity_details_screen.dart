@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/language_opportunity.dart';
+import '../services/connection_service.dart';
 
 class OpportunityDetailsScreen extends StatefulWidget {
   const OpportunityDetailsScreen({
@@ -19,29 +20,42 @@ class OpportunityDetailsScreen extends StatefulWidget {
 class _OpportunityDetailsScreenState extends State<OpportunityDetailsScreen> {
   bool _isConnected = false;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final alreadySent = ConnectionScope.of(
+      context,
+    ).hasRequestForOpportunity(widget.opportunity.title);
+    if (alreadySent && !_isConnected) {
+      _isConnected = true;
+    }
+  }
+
   int get _participantCount =>
       widget.opportunity.participantsCount + (_isConnected ? 1 : 0);
 
   void _toggleConnect() {
-    setState(() => _isConnected = !_isConnected);
+    final connectionService = ConnectionScope.of(context);
+    if (!_isConnected) {
+      connectionService.sendRequest(
+        opportunityTitle: widget.opportunity.title,
+      );
+      setState(() => _isConnected = true);
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              _isConnected
-                  ? Icons.check_circle_rounded
-                  : Icons.info_outline_rounded,
+            const Icon(
+              Icons.check_circle_rounded,
               color: AppTheme.skyBlue,
               size: 18,
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                _isConnected
-                    ? 'Connected with participants in "${widget.opportunity.title}".'
-                    : 'Disconnected from "${widget.opportunity.title}".',
+                'Connection request sent for "${widget.opportunity.title}".',
               ),
             ),
           ],

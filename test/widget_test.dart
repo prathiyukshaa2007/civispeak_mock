@@ -377,4 +377,30 @@ void main() {
     expect(find.text('Connected'), findsOneWidget);
     expect(find.text('13 joined'), findsOneWidget);
   });
+
+  testWidgets('Can accept and reject incoming participant connection requests', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.text('Requests'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Participant Connections'), findsOneWidget);
+    expect(find.text('Maya Patel'), findsOneWidget);
+    expect(find.text('David Kim'), findsOneWidget);
+    expect(find.text('2 pending'), findsOneWidget);
+
+    await tester.tap(find.text('Accept').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Accepted'), findsOneWidget);
+    expect(find.text('1 pending'), findsOneWidget);
+
+    await tester.tap(find.text('Reject').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('0 pending'), findsOneWidget);
+  });
 }

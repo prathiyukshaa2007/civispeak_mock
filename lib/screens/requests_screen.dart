@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../models/civic_issue.dart';
+import '../models/connection_request.dart';
+import '../services/connection_service.dart';
 import '../widgets/issue_card.dart';
 
 class RequestsScreen extends StatefulWidget {
@@ -40,6 +42,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final filtered = _filteredRequests;
+    final connectionService = ConnectionScope.of(context);
+    final incoming = connectionService.incomingRequests;
+    final outgoing = connectionService.outgoingRequests;
 
     return Scaffold(
       appBar: AppBar(
@@ -70,7 +75,64 @@ class _RequestsScreenState extends State<RequestsScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.groups_rounded,
+                    size: 18,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Participant Connections',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${connectionService.pendingIncomingCount} pending',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppTheme.primaryBlue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            sliver: SliverList.separated(
+              itemCount: incoming.length + outgoing.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final request = index < incoming.length
+                    ? incoming[index]
+                    : outgoing[index - incoming.length];
+                return _ConnectionRequestCard(
+                  request: request,
+                  onAccept: () => connectionService.acceptRequest(request.id),
+                  onReject: () => connectionService.rejectRequest(request.id),
+                );
+              },
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              child: Text(
+                'Civic Issue Reports',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
               child: Row(
                 children: [
                   _StatusSummaryCard(
@@ -191,6 +253,143 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 },
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConnectionRequestCard extends StatelessWidget {
+  const _ConnectionRequestCard({
+    required this.request,
+    required this.onAccept,
+    required this.onReject,
+  });
+
+  final ConnectionRequest request;
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isPendingIncoming =
+        request.direction == ConnectionDirection.incoming &&
+        request.status == ConnectionStatus.pending;
+
+    final (badgeBg, badgeFg) = switch (request.status) {
+      ConnectionStatus.pending => (AppTheme.softBlue, AppTheme.primaryBlue),
+      ConnectionStatus.accepted => (AppTheme.deepBlue, AppTheme.white),
+      ConnectionStatus.rejected => (
+        const Color(0xFFF1F5F9),
+        const Color(0xFF475569),
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: AppTheme.softBlue,
+                child: Icon(
+                  request.direction == ConnectionDirection.incoming
+                      ? Icons.call_received_rounded
+                      : Icons.call_made_rounded,
+                  size: 18,
+                  color: AppTheme.primaryBlue,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.participantName,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${request.direction.label} • ${request.opportunityTitle}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  request.status.label,
+                  style: TextStyle(
+                    color: badgeFg,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            request.message,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
+          if (isPendingIncoming) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onReject,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF475569),
+                      side: BorderSide(color: colorScheme.outlineVariant),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                    label: const Text('Reject'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onAccept,
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.check_rounded, size: 16),
+                    label: const Text('Accept'),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

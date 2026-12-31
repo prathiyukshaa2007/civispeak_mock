@@ -6,6 +6,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/main_shell.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
+import 'services/connection_service.dart';
 
 class CiviSpeakApp extends StatefulWidget {
   const CiviSpeakApp({
@@ -23,6 +24,7 @@ class CiviSpeakApp extends StatefulWidget {
 
 class _CiviSpeakAppState extends State<CiviSpeakApp> {
   late final AuthService _authService = widget.authService ?? AuthService();
+  late final ConnectionService _connectionService = ConnectionService();
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +36,16 @@ class _CiviSpeakAppState extends State<CiviSpeakApp> {
 
     return AuthScope(
       authService: _authService,
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        home: home,
+      child: ConnectionScope(
+        connectionService: _connectionService,
+        child: MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
+          home: home,
+        ),
       ),
     );
   }
