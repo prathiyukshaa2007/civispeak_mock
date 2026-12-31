@@ -244,12 +244,15 @@ void main() {
       CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
     );
 
+    final targetService = find.text('Smart Road & Pothole Repair Program');
     await tester.scrollUntilVisible(
-      find.text('Smart Road & Pothole Repair Program'),
-      200,
+      targetService,
+      250,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Smart Road & Pothole Repair Program'));
+    await tester.ensureVisible(targetService);
+    await tester.pumpAndSettle();
+    await tester.tap(targetService);
     await tester.pumpAndSettle();
 
     expect(find.text('Project Details'), findsOneWidget);

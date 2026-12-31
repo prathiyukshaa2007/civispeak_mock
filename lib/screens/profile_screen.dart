@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../core/utils/app_animations.dart';
 import '../models/civic_issue.dart';
 import '../services/auth_service.dart';
 import 'auth/login_screen.dart';
@@ -63,14 +64,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     AuthScope.of(context).signOut();
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      AppPageRoute<void>(builder: (_) => const LoginScreen()),
       (_) => false,
     );
   }
 
   Future<void> _openEditProfile(BuildContext context) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => const EditProfileScreen()),
+      AppPageRoute<bool>(builder: (_) => const EditProfileScreen()),
     );
 
     if (saved != true || !context.mounted) return;
@@ -132,27 +133,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  AppTheme.deepBlue,
-                  AppTheme.primaryBlue,
-                  AppTheme.skyBlue,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          FadeSlideIn(
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: AppTheme.heroGradient,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: AppTheme.heroShadow,
               ),
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x281D4ED8),
-                  blurRadius: 18,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
             child: Column(
               children: [
                 Row(
@@ -268,6 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ],
+            ),
             ),
           ),
           const SizedBox(height: 18),

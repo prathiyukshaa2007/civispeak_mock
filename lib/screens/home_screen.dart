@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../core/utils/app_animations.dart';
 import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
 import '../services/notification_service.dart';
@@ -144,11 +145,13 @@ class _HomeScreenState extends State<HomeScreen> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: _CivicHeroCard(
-                openCount: _countByStatus(IssueStatus.open),
-                activeCount: _countByStatus(IssueStatus.inProgress),
-                resolvedCount: _countByStatus(IssueStatus.resolved),
-                totalUpvotes: _totalUpvotes,
+              child: FadeSlideIn(
+                child: _CivicHeroCard(
+                  openCount: _countByStatus(IssueStatus.open),
+                  activeCount: _countByStatus(IssueStatus.inProgress),
+                  resolvedCount: _countByStatus(IssueStatus.resolved),
+                  totalUpvotes: _totalUpvotes,
+                ),
               ),
             ),
           ),

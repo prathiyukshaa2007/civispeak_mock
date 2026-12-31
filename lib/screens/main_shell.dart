@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/utils/app_animations.dart';
 import '../data/sample_issues.dart';
 import '../data/sample_language_opportunities.dart';
 import '../models/civic_issue.dart';
@@ -47,7 +48,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _openReportIssue() async {
     final newIssue = await Navigator.of(context).push<CivicIssue>(
-      MaterialPageRoute(builder: (_) => const ReportIssueScreen()),
+      AppPageRoute(builder: (_) => const ReportIssueScreen()),
     );
 
     if (newIssue == null || !mounted) return;
@@ -79,7 +80,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _openPostOpportunity() async {
     final created = await Navigator.of(context).push<LanguageOpportunity>(
-      MaterialPageRoute(builder: (_) => const PostOpportunityScreen()),
+      AppPageRoute(builder: (_) => const PostOpportunityScreen()),
     );
 
     if (created == null || !mounted) return;
@@ -113,7 +114,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openAdminDashboard() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (_) => StatefulBuilder(
           builder: (context, setRouteState) => AdminDashboardScreen(
             opportunities: _opportunities,
@@ -130,7 +131,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openNotifications() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (_) => const NotificationsScreen(),
       ),
     );
@@ -138,7 +139,7 @@ class _MainShellState extends State<MainShell> {
 
   void _openSearch() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      AppPageRoute<void>(
         builder: (_) => SearchScreen(
           opportunities: _opportunities,
           issues: _issues,
@@ -151,7 +152,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _openIssueDetail(CivicIssue issue) async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
+      AppPageRoute(
         builder: (_) => StatefulBuilder(
           builder: (context, setModalState) {
             final latest = _issues.firstWhere(
@@ -210,20 +211,35 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: screens,
+      body: AnimatedSwitcher(
+        duration: AppTheme.animFast,
+        switchInCurve: AppTheme.animCurve,
+        child: KeyedSubtree(
+          key: ValueKey<int>(_selectedIndex),
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: screens,
+          ),
+        ),
       ),
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton.extended(
-              onPressed: _openReportIssue,
-              icon: const Icon(Icons.campaign_rounded),
-              label: const Text(
-                'Report Issue',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            )
-          : null,
+      floatingActionButton: AnimatedSwitcher(
+        duration: AppTheme.animFast,
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: animation,
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: _selectedIndex == 0
+            ? FloatingActionButton.extended(
+                key: const ValueKey('report_fab'),
+                onPressed: _openReportIssue,
+                icon: const Icon(Icons.campaign_rounded),
+                label: const Text(
+                  'Report Issue',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              )
+            : const SizedBox.shrink(key: ValueKey('empty_fab')),
+      ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: colorScheme.surface,
@@ -232,6 +248,7 @@ class _MainShellState extends State<MainShell> {
           ),
         ),
         child: NavigationBar(
+          animationDuration: AppTheme.animNormal,
           selectedIndex: _selectedIndex,
           backgroundColor: colorScheme.surface,
           indicatorColor: AppTheme.blueTint,
