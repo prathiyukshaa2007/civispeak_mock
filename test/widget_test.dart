@@ -381,6 +381,9 @@ void main() {
   testWidgets('Can accept and reject incoming participant connection requests', (
     WidgetTester tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
     );
@@ -395,12 +398,17 @@ void main() {
 
     await tester.tap(find.text('Accept').first);
     await tester.pumpAndSettle();
-    expect(find.text('Accepted'), findsOneWidget);
+    expect(find.text('Accepted'), findsWidgets);
+    expect(find.textContaining('Accepted by you'), findsOneWidget);
     expect(find.text('1 pending'), findsOneWidget);
 
     await tester.tap(find.text('Reject').first);
     await tester.pumpAndSettle();
-    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('Rejected'), findsWidgets);
+    expect(find.textContaining('Declined by you'), findsOneWidget);
     expect(find.text('0 pending'), findsOneWidget);
+
+    expect(find.textContaining('Requested:'), findsWidgets);
+    expect(find.textContaining('Updated:'), findsWidgets);
   });
 }

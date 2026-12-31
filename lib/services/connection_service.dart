@@ -14,6 +14,7 @@ class ConnectionService extends ChangeNotifier {
         direction: ConnectionDirection.incoming,
         status: ConnectionStatus.pending,
         createdAt: now.subtract(const Duration(hours: 2)),
+        statusNote: 'New request waiting for your review',
       ),
       ConnectionRequest(
         id: 'conn-2',
@@ -23,6 +24,7 @@ class ConnectionService extends ChangeNotifier {
         direction: ConnectionDirection.incoming,
         status: ConnectionStatus.pending,
         createdAt: now.subtract(const Duration(days: 1)),
+        statusNote: 'New request waiting for your review',
       ),
     ]);
   }
@@ -78,17 +80,33 @@ class ConnectionService extends ChangeNotifier {
   }
 
   void acceptRequest(String requestId) {
-    _updateStatus(requestId, ConnectionStatus.accepted);
+    _updateStatus(
+      requestId,
+      ConnectionStatus.accepted,
+      'Accepted by you',
+    );
   }
 
   void rejectRequest(String requestId) {
-    _updateStatus(requestId, ConnectionStatus.rejected);
+    _updateStatus(
+      requestId,
+      ConnectionStatus.rejected,
+      'Declined by you',
+    );
   }
 
-  void _updateStatus(String requestId, ConnectionStatus status) {
+  void _updateStatus(
+    String requestId,
+    ConnectionStatus status,
+    String statusNote,
+  ) {
     final index = _requests.indexWhere((item) => item.id == requestId);
     if (index == -1) return;
-    _requests[index] = _requests[index].copyWith(status: status);
+    _requests[index] = _requests[index].copyWith(
+      status: status,
+      updatedAt: DateTime.now(),
+      statusNote: statusNote,
+    );
     notifyListeners();
   }
 }

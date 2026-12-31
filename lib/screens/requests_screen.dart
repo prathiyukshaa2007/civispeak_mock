@@ -26,6 +26,7 @@ class RequestsScreen extends StatefulWidget {
 
 class _RequestsScreenState extends State<RequestsScreen> {
   IssueStatus? _statusFilter;
+  ConnectionStatus? _connectionFilter;
 
   List<CivicIssue> get _filteredRequests {
     if (_statusFilter == null) return widget.issues;
@@ -37,14 +38,23 @@ class _RequestsScreenState extends State<RequestsScreen> {
   int _countForStatus(IssueStatus status) =>
       widget.issues.where((issue) => issue.status == status).length;
 
+  int _countConnections(
+    List<ConnectionRequest> items,
+    ConnectionStatus status,
+  ) => items.where((item) => item.status == status).length;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final filtered = _filteredRequests;
     final connectionService = ConnectionScope.of(context);
-    final incoming = connectionService.incomingRequests;
-    final outgoing = connectionService.outgoingRequests;
+    final allConnections = connectionService.requests;
+    final filteredConnections = _connectionFilter == null
+        ? allConnections
+        : allConnections
+              .where((item) => item.status == _connectionFilter)
+              .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -102,26 +112,130 @@ class _RequestsScreenState extends State<RequestsScreen> {
               ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            sliver: SliverList.separated(
-              itemCount: incoming.length + outgoing.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final request = index < incoming.length
-                    ? incoming[index]
-                    : outgoing[index - incoming.length];
-                return _ConnectionRequestCard(
-                  request: request,
-                  onAccept: () => connectionService.acceptRequest(request.id),
-                  onReject: () => connectionService.rejectRequest(request.id),
-                );
-              },
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Row(
+                children: [
+                  _StatusSummaryCard(
+                    label: 'Pending',
+                    count: _countConnections(
+                      allConnections,
+                      ConnectionStatus.pending,
+                    ),
+                    icon: Icons.hourglass_top_rounded,
+                    tint: AppTheme.softBlue,
+                    accent: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 10),
+                  _StatusSummaryCard(
+                    label: 'Accepted',
+                    count: _countConnections(
+                      allConnections,
+                      ConnectionStatus.accepted,
+                    ),
+                    icon: Icons.check_circle_rounded,
+                    tint: AppTheme.deepBlue,
+                    accent: AppTheme.white,
+                    dark: true,
+                  ),
+                  const SizedBox(width: 10),
+                  _StatusSummaryCard(
+                    label: 'Rejected',
+                    count: _countConnections(
+                      allConnections,
+                      ConnectionStatus.rejected,
+                    ),
+                    icon: Icons.cancel_outlined,
+                    tint: const Color(0xFFF1F5F9),
+                    accent: const Color(0xFF475569),
+                  ),
+                ],
+              ),
             ),
           ),
           SliverToBoxAdapter(
+            child: SizedBox(
+              height: 48,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  ChoiceChip(
+                    label: const Text('All'),
+                    selected: _connectionFilter == null,
+                    showCheckmark: false,
+                    onSelected: (_) =>
+                        setState(() => _connectionFilter = null),
+                  ),
+                  const SizedBox(width: 8),
+                  for (final status in ConnectionStatus.values) ...[
+                    ChoiceChip(
+                      label: Text(status.label),
+                      selected: _connectionFilter == status,
+                      showCheckmark: false,
+                      onSelected: (_) =>
+                          setState(() => _connectionFilter = status),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (filteredConnections.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.inbox_outlined,
+                        color: AppTheme.primaryBlue,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'No ${_connectionFilter?.label.toLowerCase() ?? ''} connection requests yet.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              sliver: SliverList.separated(
+                itemCount: filteredConnections.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final request = filteredConnections[index];
+                  return _ConnectionRequestCard(
+                    request: request,
+                    onAccept: () => connectionService.acceptRequest(request.id),
+                    onReject: () => connectionService.rejectRequest(request.id),
+                  );
+                },
+              ),
+            ),
+          SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Text(
                 'Civic Issue Reports',
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -270,6 +384,28 @@ class _ConnectionRequestCard extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onReject;
 
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final month = months[date.month - 1];
+    final day = date.day;
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$month $day, $hour:$minute';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -333,10 +469,7 @@ class _ConnectionRequestCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: badgeBg,
                   borderRadius: BorderRadius.circular(20),
@@ -358,6 +491,59 @@ class _ConnectionRequestCard extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceGrey,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colorScheme.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_today_rounded,
+                      size: 13,
+                      color: AppTheme.primaryBlue,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Requested: ${_formatDate(request.createdAt)}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.update_rounded,
+                      size: 14,
+                      color: AppTheme.primaryBlue,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Updated: ${_formatDate(request.updatedAt)} — ${request.statusNote}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppTheme.charcoal,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           if (isPendingIncoming) ...[

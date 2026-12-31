@@ -26,7 +26,9 @@ class ConnectionRequest {
     required this.direction,
     required this.status,
     required this.createdAt,
-  });
+    DateTime? updatedAt,
+    this.statusNote = 'Awaiting response',
+  }) : updatedAt = updatedAt ?? createdAt;
 
   final String id;
   final String participantName;
@@ -35,9 +37,13 @@ class ConnectionRequest {
   final ConnectionDirection direction;
   final ConnectionStatus status;
   final DateTime createdAt;
+  final DateTime updatedAt;
+  final String statusNote;
 
   ConnectionRequest copyWith({
     ConnectionStatus? status,
+    DateTime? updatedAt,
+    String? statusNote,
   }) {
     return ConnectionRequest(
       id: id,
@@ -47,6 +53,8 @@ class ConnectionRequest {
       direction: direction,
       status: status ?? this.status,
       createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      statusNote: statusNote ?? this.statusNote,
     );
   }
 }
