@@ -45,4 +45,26 @@ void main() {
 
     expect(find.text('Broken park bench'), findsOneWidget);
   });
+
+  testWidgets('Bottom navigation switches between all four tabs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp());
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Topics'), findsOneWidget);
+
+    await tester.tap(find.text('Requests'));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Civic Member'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Community Pulse'), findsOneWidget);
+  });
 }

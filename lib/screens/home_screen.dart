@@ -2,94 +2,42 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
-import '../data/sample_issues.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
-import 'issue_detail_screen.dart';
-import 'report_issue_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.issues,
+    required this.onToggleUpvote,
+    required this.onOpenDetail,
+    required this.onReportIssue,
+  });
+
+  final List<CivicIssue> issues;
+  final ValueChanged<String> onToggleUpvote;
+  final ValueChanged<CivicIssue> onOpenDetail;
+  final VoidCallback onReportIssue;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final List<CivicIssue> _issues = buildSampleIssues();
   String _selectedCategory = 'All';
 
   List<CivicIssue> get _filteredIssues {
-    if (_selectedCategory == 'All') return _issues;
-    return _issues
+    if (_selectedCategory == 'All') return widget.issues;
+    return widget.issues
         .where((issue) => issue.category == _selectedCategory)
         .toList();
   }
 
   int _countByStatus(IssueStatus status) =>
-      _issues.where((issue) => issue.status == status).length;
+      widget.issues.where((issue) => issue.status == status).length;
 
   int get _totalUpvotes =>
-      _issues.fold(0, (sum, issue) => sum + issue.upvotes);
-
-  void _toggleUpvote(String issueId) {
-    setState(() {
-      final index = _issues.indexWhere((issue) => issue.id == issueId);
-      if (index == -1) return;
-      final current = _issues[index];
-      _issues[index] = current.copyWith(
-        isUpvoted: !current.isUpvoted,
-        upvotes: current.isUpvoted ? current.upvotes - 1 : current.upvotes + 1,
-      );
-    });
-  }
-
-  Future<void> _openReportIssue() async {
-    final newIssue = await Navigator.of(context).push<CivicIssue>(
-      MaterialPageRoute(builder: (_) => const ReportIssueScreen()),
-    );
-
-    if (newIssue == null || !mounted) return;
-
-    setState(() {
-      _issues.insert(0, newIssue);
-      _selectedCategory = 'All';
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
-            SizedBox(width: 8),
-            Text('Issue submitted to CiviSpeak.'),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openIssueDetail(CivicIssue issue) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => StatefulBuilder(
-          builder: (context, setModalState) {
-            final latest = _issues.firstWhere(
-              (item) => item.id == issue.id,
-              orElse: () => issue,
-            );
-            return IssueDetailScreen(
-              issue: latest,
-              onToggleUpvote: () {
-                _toggleUpvote(latest.id);
-                setModalState(() {});
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
+      widget.issues.fold(0, (sum, issue) => sum + issue.upvotes);
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(
-              onPressed: _openReportIssue,
+              onPressed: widget.onReportIssue,
               tooltip: 'New Report',
               style: IconButton.styleFrom(
                 backgroundColor: AppTheme.softBlue,
@@ -289,21 +237,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   final issue = filtered[index];
                   return IssueCard(
                     issue: issue,
-                    onTap: () => _openIssueDetail(issue),
-                    onUpvote: () => _toggleUpvote(issue.id),
+                    onTap: () => widget.onOpenDetail(issue),
+                    onUpvote: () => widget.onToggleUpvote(issue.id),
                   );
                 },
               ),
             ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openReportIssue,
-        icon: const Icon(Icons.campaign_rounded),
-        label: const Text(
-          'Report Issue',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
       ),
     );
   }

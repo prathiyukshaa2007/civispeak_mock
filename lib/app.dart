@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell.dart';
 
 class CiviSpeakApp extends StatelessWidget {
   const CiviSpeakApp({super.key});
@@ -15,7 +15,7 @@ class CiviSpeakApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const HomeScreen(),
+      home: const MainShell(),
     );
   }
 }

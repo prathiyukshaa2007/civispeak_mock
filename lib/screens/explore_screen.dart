@@ -1,0 +1,298 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
+import '../models/civic_issue.dart';
+import '../widgets/issue_card.dart';
+
+class ExploreScreen extends StatefulWidget {
+  const ExploreScreen({
+    super.key,
+    required this.issues,
+    required this.onToggleUpvote,
+    required this.onOpenDetail,
+  });
+
+  final List<CivicIssue> issues;
+  final ValueChanged<String> onToggleUpvote;
+  final ValueChanged<CivicIssue> onOpenDetail;
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+  String _selectedCategory = 'All';
+  bool _sortByVotes = true;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _categories =>
+      AppConstants.issueCategories.where((c) => c != 'All').toList();
+
+  List<CivicIssue> get _results {
+    final normalized = _query.trim().toLowerCase();
+    final filtered = widget.issues.where((issue) {
+      final matchesCategory =
+          _selectedCategory == 'All' || issue.category == _selectedCategory;
+      final matchesQuery = normalized.isEmpty ||
+          issue.title.toLowerCase().contains(normalized) ||
+          issue.description.toLowerCase().contains(normalized) ||
+          issue.location.toLowerCase().contains(normalized) ||
+          issue.category.toLowerCase().contains(normalized);
+      return matchesCategory && matchesQuery;
+    }).toList();
+
+    filtered.sort(
+      (a, b) => _sortByVotes
+          ? b.upvotes.compareTo(a.upvotes)
+          : b.createdAt.compareTo(a.createdAt),
+    );
+    return filtered;
+  }
+
+  int _countForCategory(String category) =>
+      widget.issues.where((issue) => issue.category == category).length;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final results = _results;
+
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 16,
+        title: const Text(
+          'Explore',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: ActionChip(
+              avatar: Icon(
+                _sortByVotes
+                    ? Icons.trending_up_rounded
+                    : Icons.schedule_rounded,
+                size: 16,
+                color: AppTheme.primaryBlue,
+              ),
+              label: Text(_sortByVotes ? 'Top Voted' : 'Newest'),
+              backgroundColor: AppTheme.softBlue,
+              side: const BorderSide(color: AppTheme.blueTint),
+              onPressed: () => setState(() => _sortByVotes = !_sortByVotes),
+            ),
+          ),
+        ],
+      ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Search issues, streets, or topics...',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                  fillColor: AppTheme.white,
+                ),
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Topics',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (_selectedCategory != 'All')
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _selectedCategory = 'All'),
+                      child: const Text('Show All'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverGrid.count(
+              crossAxisCount: 3,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.15,
+              children: _categories.map((category) {
+                final isSelected = _selectedCategory == category;
+                final count = _countForCategory(category);
+                return Material(
+                  color: isSelected ? AppTheme.primaryBlue : colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      setState(() {
+                        _selectedCategory = isSelected ? 'All' : category;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppTheme.primaryBlue
+                              : colorScheme.outlineVariant,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            AppConstants.iconForCategory(category),
+                            size: 22,
+                            color: isSelected
+                                ? AppTheme.white
+                                : AppTheme.primaryBlue,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected
+                                  ? AppTheme.white
+                                  : colorScheme.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '$count ${count == 1 ? 'item' : 'items'}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isSelected
+                                  ? const Color(0xFFDBEAFE)
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    _selectedCategory == 'All'
+                        ? 'Trending Reports'
+                        : '$_selectedCategory Reports',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${results.length} found',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppTheme.primaryBlue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (results.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.search_off_rounded,
+                        size: 36,
+                        color: AppTheme.primaryBlue,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'No matching reports found',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Try a different keyword or clear the category filter.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+              sliver: SliverList.separated(
+                itemCount: results.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final issue = results[index];
+                  return IssueCard(
+                    issue: issue,
+                    onTap: () => widget.onOpenDetail(issue),
+                    onUpvote: () => widget.onToggleUpvote(issue.id),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

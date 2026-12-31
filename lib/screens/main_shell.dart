@@ -1,0 +1,180 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/theme/app_theme.dart';
+import '../data/sample_issues.dart';
+import '../models/civic_issue.dart';
+import 'explore_screen.dart';
+import 'home_screen.dart';
+import 'issue_detail_screen.dart';
+import 'profile_screen.dart';
+import 'report_issue_screen.dart';
+import 'requests_screen.dart';
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  final List<CivicIssue> _issues = buildSampleIssues();
+  int _selectedIndex = 0;
+
+  void _toggleUpvote(String issueId) {
+    setState(() {
+      final index = _issues.indexWhere((issue) => issue.id == issueId);
+      if (index == -1) return;
+      final current = _issues[index];
+      _issues[index] = current.copyWith(
+        isUpvoted: !current.isUpvoted,
+        upvotes: current.isUpvoted ? current.upvotes - 1 : current.upvotes + 1,
+      );
+    });
+  }
+
+  Future<void> _openReportIssue() async {
+    final newIssue = await Navigator.of(context).push<CivicIssue>(
+      MaterialPageRoute(builder: (_) => const ReportIssueScreen()),
+    );
+
+    if (newIssue == null || !mounted) return;
+
+    setState(() {
+      _issues.insert(0, newIssue);
+      _selectedIndex = 0;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
+            SizedBox(width: 8),
+            Text('Issue submitted to CiviSpeak.'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openIssueDetail(CivicIssue issue) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => StatefulBuilder(
+          builder: (context, setModalState) {
+            final latest = _issues.firstWhere(
+              (item) => item.id == issue.id,
+              orElse: () => issue,
+            );
+            return IssueDetailScreen(
+              issue: latest,
+              onToggleUpvote: () {
+                _toggleUpvote(latest.id);
+                setModalState(() {});
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final screens = [
+      HomeScreen(
+        issues: _issues,
+        onToggleUpvote: _toggleUpvote,
+        onOpenDetail: _openIssueDetail,
+        onReportIssue: _openReportIssue,
+      ),
+      ExploreScreen(
+        issues: _issues,
+        onToggleUpvote: _toggleUpvote,
+        onOpenDetail: _openIssueDetail,
+      ),
+      RequestsScreen(
+        issues: _issues,
+        onToggleUpvote: _toggleUpvote,
+        onOpenDetail: _openIssueDetail,
+        onReportIssue: _openReportIssue,
+      ),
+      ProfileScreen(
+        issues: _issues,
+        onOpenRequests: () => setState(() => _selectedIndex = 2),
+        onReportIssue: _openReportIssue,
+      ),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: screens,
+      ),
+      floatingActionButton: _selectedIndex == 0
+          ? FloatingActionButton.extended(
+              onPressed: _openReportIssue,
+              icon: const Icon(Icons.campaign_rounded),
+              label: const Text(
+                'Report Issue',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            )
+          : null,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          border: Border(
+            top: BorderSide(color: colorScheme.outlineVariant),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _selectedIndex,
+          backgroundColor: colorScheme.surface,
+          indicatorColor: AppTheme.blueTint,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          onDestinationSelected: (index) {
+            setState(() => _selectedIndex = index);
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(
+                Icons.home_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.explore_outlined),
+              selectedIcon: Icon(
+                Icons.explore_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              label: 'Explore',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.assignment_outlined),
+              selectedIcon: Icon(
+                Icons.assignment_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              label: 'Requests',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(
+                Icons.person_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
