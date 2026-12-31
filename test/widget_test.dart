@@ -1,5 +1,7 @@
 import 'package:civispeak/app.dart';
+import 'package:civispeak/firebase_options.dart';
 import 'package:civispeak/services/auth_service.dart';
+import 'package:civispeak/services/firebase_bootstrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -473,5 +475,11 @@ void main() {
 
     expect(find.text('Unread (0)'), findsOneWidget);
     expect(find.text('Read (3)'), findsOneWidget);
+  });
+
+  test('Firebase bootstrap skips gracefully with placeholder options', () async {
+    expect(DefaultFirebaseOptions.isConfigured, isFalse);
+    final initialized = await FirebaseBootstrap.initialize();
+    expect(initialized, isFalse);
   });
 }

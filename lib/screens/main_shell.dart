@@ -5,6 +5,7 @@ import '../data/sample_issues.dart';
 import '../data/sample_language_opportunities.dart';
 import '../models/civic_issue.dart';
 import '../models/language_opportunity.dart';
+import '../services/firestore_service.dart';
 import '../services/notification_service.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
@@ -28,6 +29,7 @@ class _MainShellState extends State<MainShell> {
   final List<LanguageOpportunity> _opportunities = List.of(
     languagePracticeOpportunities,
   );
+  final FirestoreService _firestoreService = FirestoreService();
   int _selectedIndex = 0;
 
   void _toggleUpvote(String issueId) {
@@ -53,6 +55,8 @@ class _MainShellState extends State<MainShell> {
       _issues.insert(0, newIssue);
       _selectedIndex = 0;
     });
+
+    _firestoreService.saveCivicIssue(newIssue);
 
     NotificationScope.of(context).notifyNewRequest(
       title: 'New civic request submitted',
@@ -83,6 +87,8 @@ class _MainShellState extends State<MainShell> {
       _opportunities.insert(0, created);
       _selectedIndex = 1;
     });
+
+    _firestoreService.saveOpportunity(created);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

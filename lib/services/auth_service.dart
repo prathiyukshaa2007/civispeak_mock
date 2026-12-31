@@ -1,4 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
 import 'package:material_ui/material_ui.dart';
+
+import 'firebase_bootstrap.dart';
+import 'firestore_service.dart';
 
 class AuthUser {
   const AuthUser({
@@ -82,7 +86,11 @@ class AuthResult {
 }
 
 class AuthService extends ChangeNotifier {
-  AuthService({AuthUser? initialUser}) : _currentUser = initialUser {
+  AuthService({
+    AuthUser? initialUser,
+    FirestoreService? firestoreService,
+  }) : _currentUser = initialUser,
+       _firestoreService = firestoreService ?? FirestoreService() {
     if (initialUser != null) {
       _accounts.putIfAbsent(
         initialUser.email.toLowerCase(),
@@ -90,6 +98,11 @@ class AuthService extends ChangeNotifier {
       );
     }
   }
+
+  final FirestoreService _firestoreService;
+
+  fb_auth.FirebaseAuth? get _firebaseAuth =>
+      FirebaseBootstrap.isInitialized ? fb_auth.FirebaseAuth.instance : null;
 
   final Map<String, ({String password, AuthUser user})> _accounts = {
     'citizen@civispeak.org': (
@@ -119,6 +132,31 @@ class AuthService extends ChangeNotifier {
     required String password,
   }) async {
     final normalized = email.trim().toLowerCase();
+    final fbAuth = _firebaseAuth;
+
+    if (fbAuth != null) {
+      try {
+        final credential = await fbAuth.signInWithEmailAndPassword(
+          email: normalized,
+          password: password,
+        );
+        final fbUser = credential.user;
+        _currentUser = AuthUser(
+          name: fbUser?.displayName?.trim().isNotEmpty == true
+              ? fbUser!.displayName!.trim()
+              : normalized.split('@').first,
+          email: fbUser?.email ?? normalized,
+          district: 'Downtown District',
+        );
+        notifyListeners();
+        return const AuthResult.ok();
+      } on fb_auth.FirebaseAuthException catch (error) {
+        return AuthResult.error(
+          error.message ?? 'Unable to sign in with Firebase Authentication.',
+        );
+      }
+    }
+
     final record = _accounts[normalized];
 
     if (record == null || record.password != password) {
@@ -139,6 +177,34 @@ class AuthService extends ChangeNotifier {
     required String district,
   }) async {
     final normalized = email.trim().toLowerCase();
+    final resolvedDistrict = district.trim().isEmpty
+        ? 'Downtown District'
+        : district.trim();
+    final fbAuth = _firebaseAuth;
+
+    if (fbAuth != null) {
+      try {
+        final credential = await fbAuth.createUserWithEmailAndPassword(
+          email: normalized,
+          password: password,
+        );
+        await credential.user?.updateDisplayName(name.trim());
+        final user = AuthUser(
+          name: name.trim(),
+          email: normalized,
+          district: resolvedDistrict,
+        );
+        await _firestoreService.saveUserProfile(user);
+        _currentUser = user;
+        notifyListeners();
+        return const AuthResult.ok();
+      } on fb_auth.FirebaseAuthException catch (error) {
+        return AuthResult.error(
+          error.message ?? 'Unable to create account with Firebase.',
+        );
+      }
+    }
+
     if (_accounts.containsKey(normalized)) {
       return const AuthResult.error(
         'An account with this email already exists.',
@@ -148,9 +214,7 @@ class AuthService extends ChangeNotifier {
     final user = AuthUser(
       name: name.trim(),
       email: normalized,
-      district: district.trim().isEmpty
-          ? 'Downtown District'
-          : district.trim(),
+      district: resolvedDistrict,
     );
 
     _accounts[normalized] = (password: password, user: user);
@@ -194,6 +258,12 @@ class AuthService extends ChangeNotifier {
       avatarIndex: avatarIndex ?? current.avatarIndex,
     );
 
+    final fbAuth = _firebaseAuth;
+    if (fbAuth?.currentUser != null) {
+      await fbAuth!.currentUser!.updateDisplayName(updatedUser.name);
+      await _firestoreService.saveUserProfile(updatedUser);
+    }
+
     _accounts[normalizedNew] = (
       password: existingRecord?.password ?? 'password123',
       user: updatedUser,
@@ -208,10 +278,25 @@ class AuthService extends ChangeNotifier {
     if (!isValidEmail(normalized)) {
       return const AuthResult.error('Please enter a valid email address.');
     }
+
+    final fbAuth = _firebaseAuth;
+    if (fbAuth != null) {
+      try {
+        await fbAuth.sendPasswordResetEmail(email: normalized);
+      } on fb_auth.FirebaseAuthException catch (error) {
+        return AuthResult.error(
+          error.message ?? 'Could not send password reset email.',
+        );
+      }
+    }
     return const AuthResult.ok();
   }
 
   void signOut() {
+    final fbAuth = _firebaseAuth;
+    if (fbAuth != null) {
+      fbAuth.signOut();
+    }
     _currentUser = null;
     notifyListeners();
   }
