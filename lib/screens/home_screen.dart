@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
 import '../data/sample_issues.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
@@ -28,6 +29,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _countByStatus(IssueStatus status) =>
       _issues.where((issue) => issue.status == status).length;
 
+  int get _totalUpvotes =>
+      _issues.fold(0, (sum, issue) => sum + issue.upvotes);
+
   void _toggleUpvote(String issueId) {
     setState(() {
       final index = _issues.indexWhere((issue) => issue.id == issueId);
@@ -53,7 +57,15 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Issue submitted to CiviSpeak.')),
+      const SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
+            SizedBox(width: 8),
+            Text('Issue submitted to CiviSpeak.'),
+          ],
+        ),
+      ),
     );
   }
 
@@ -87,159 +99,387 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        titleSpacing: 16,
+        title: Row(
           children: [
-            const Text(
-              AppConstants.appName,
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            Text(
-              AppConstants.appTagline,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppTheme.deepBlue, AppTheme.skyBlue],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.record_voice_over_rounded,
+                color: AppTheme.white,
+                size: 20,
               ),
             ),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _SummaryMetric(
-                  label: 'Open',
-                  count: _countByStatus(IssueStatus.open),
-                  color: const Color(0xFFE65100),
+                const Text(
+                  AppConstants.appName,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 19,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                _SummaryMetric(
-                  label: 'Active',
-                  count: _countByStatus(IssueStatus.inProgress),
-                  color: const Color(0xFF1565C0),
-                ),
-                const SizedBox(width: 8),
-                _SummaryMetric(
-                  label: 'Resolved',
-                  count: _countByStatus(IssueStatus.resolved),
-                  color: const Color(0xFF2E7D32),
+                Text(
+                  AppConstants.appTagline,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
-          ),
-          SizedBox(
-            height: 52,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              scrollDirection: Axis.horizontal,
-              itemCount: AppConstants.issueCategories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final category = AppConstants.issueCategories[index];
-                final isSelected = category == _selectedCategory;
-                return ChoiceChip(
-                  label: Text(category),
-                  selected: isSelected,
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = category);
-                  },
-                );
-              },
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton.filledTonal(
+              onPressed: _openReportIssue,
+              tooltip: 'New Report',
+              style: IconButton.styleFrom(
+                backgroundColor: AppTheme.softBlue,
+                foregroundColor: AppTheme.primaryBlue,
+              ),
+              icon: const Icon(Icons.add_rounded),
             ),
           ),
-          Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
+        ],
+      ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: _CivicHeroCard(
+                openCount: _countByStatus(IssueStatus.open),
+                activeCount: _countByStatus(IssueStatus.inProgress),
+                resolvedCount: _countByStatus(IssueStatus.resolved),
+                totalUpvotes: _totalUpvotes,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Row(
+                children: [
+                  Text(
+                    'Browse by Category',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${filtered.length} ${filtered.length == 1 ? 'report' : 'reports'}',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppTheme.primaryBlue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 54,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                scrollDirection: Axis.horizontal,
+                itemCount: AppConstants.issueCategories.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = AppConstants.issueCategories[index];
+                  final isSelected = category == _selectedCategory;
+                  return ChoiceChip(
+                    avatar: Icon(
+                      AppConstants.iconForCategory(category),
+                      size: 16,
+                      color: isSelected
+                          ? AppTheme.white
+                          : AppTheme.primaryBlue,
+                    ),
+                    label: Text(category),
+                    selected: isSelected,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = category);
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+          if (filtered.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: colorScheme.outlineVariant),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: AppTheme.softBlue,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
                             Icons.forum_outlined,
-                            size: 48,
+                            size: 28,
+                            color: AppTheme.primaryBlue,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'No reports in $_selectedCategory yet.',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Tap "Report Issue" to add the first update.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'No reports in $_selectedCategory yet.',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Tap "Report Issue" to add the first update.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final issue = filtered[index];
-                      return IssueCard(
-                        issue: issue,
-                        onTap: () => _openIssueDetail(issue),
-                        onUpvote: () => _toggleUpvote(issue.id),
-                      );
-                    },
                   ),
-          ),
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+              sliver: SliverList.separated(
+                itemCount: filtered.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final issue = filtered[index];
+                  return IssueCard(
+                    issue: issue,
+                    onTap: () => _openIssueDetail(issue),
+                    onUpvote: () => _toggleUpvote(issue.id),
+                  );
+                },
+              ),
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openReportIssue,
-        icon: const Icon(Icons.add_comment_outlined),
-        label: const Text('Report Issue'),
+        icon: const Icon(Icons.campaign_rounded),
+        label: const Text(
+          'Report Issue',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
 }
 
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.label,
-    required this.count,
-    required this.color,
+class _CivicHeroCard extends StatelessWidget {
+  const _CivicHeroCard({
+    required this.openCount,
+    required this.activeCount,
+    required this.resolvedCount,
+    required this.totalUpvotes,
   });
 
-  final String label;
-  final int count;
-  final Color color;
+  final int openCount;
+  final int activeCount;
+  final int resolvedCount;
+  final int totalUpvotes;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppTheme.deepBlue, AppTheme.primaryBlue, AppTheme.skyBlue],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x281D4ED8),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(
-                '$count',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: color,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Community Pulse',
+                      style: TextStyle(
+                        color: Color(0xFFDBEAFE),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Shape your neighborhood together',
+                      style: TextStyle(
+                        color: AppTheme.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0x26FFFFFF),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0x33FFFFFF)),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.thumb_up_rounded,
+                      color: AppTheme.white,
+                      size: 16,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$totalUpvotes',
+                      style: const TextStyle(
+                        color: AppTheme.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _HeroMetricTile(
+                icon: Icons.radio_button_checked_rounded,
+                label: 'Open',
+                count: openCount,
+              ),
+              const SizedBox(width: 10),
+              _HeroMetricTile(
+                icon: Icons.timelapse_rounded,
+                label: 'Active',
+                count: activeCount,
+              ),
+              const SizedBox(width: 10),
+              _HeroMetricTile(
+                icon: Icons.check_circle_rounded,
+                label: 'Resolved',
+                count: resolvedCount,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroMetricTile extends StatelessWidget {
+  const _HeroMetricTile({
+    required this.icon,
+    required this.label,
+    required this.count,
+  });
+
+  final IconData icon;
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+        decoration: BoxDecoration(
+          color: const Color(0x22FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x2BFFFFFF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 15, color: const Color(0xFFDBEAFE)),
+                const Spacer(),
+                Text(
+                  '$count',
+                  style: const TextStyle(
+                    color: AppTheme.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFFDBEAFE),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
