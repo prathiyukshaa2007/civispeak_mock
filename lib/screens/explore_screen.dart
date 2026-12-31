@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
+import '../widgets/service_opportunity_card.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
@@ -277,7 +279,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
               sliver: SliverList.separated(
                 itemCount: results.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -291,6 +293,39 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 },
               ),
             ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.account_balance_rounded,
+                    size: 18,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Government Service Opportunities',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            sliver: SliverList.separated(
+              itemCount: governmentServiceOpportunities.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                return ServiceOpportunityCard(
+                  service: governmentServiceOpportunities[index],
+                );
+              },
+            ),
+          ),
         ],
       ),
     );

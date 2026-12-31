@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_theme.dart';
+import '../data/sample_services.dart';
 import '../models/civic_issue.dart';
 import '../widgets/issue_card.dart';
+import '../widgets/service_opportunity_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -115,6 +117,59 @@ class _HomeScreenState extends State<HomeScreen> {
                 activeCount: _countByStatus(IssueStatus.inProgress),
                 resolvedCount: _countByStatus(IssueStatus.resolved),
                 totalUpvotes: _totalUpvotes,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.account_balance_rounded,
+                    size: 18,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Government Service Opportunities',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${governmentServiceOpportunities.length} active',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: AppTheme.primaryBlue,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (
+                    int i = 0;
+                    i < governmentServiceOpportunities.length;
+                    i++
+                  ) ...[
+                    ServiceOpportunityCard(
+                      width: 286,
+                      service: governmentServiceOpportunities[i],
+                    ),
+                    if (i < governmentServiceOpportunities.length - 1)
+                      const SizedBox(width: 12),
+                  ],
+                ],
               ),
             ),
           ),

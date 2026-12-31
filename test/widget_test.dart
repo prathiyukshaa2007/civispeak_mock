@@ -3,18 +3,53 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('CiviSpeak home screen renders and filters issues', (
+  testWidgets('Splash screen displays government service opportunities', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CiviSpeakApp());
+    await tester.pump();
 
     expect(find.text('CiviSpeak'), findsOneWidget);
+    expect(find.text('GOVERNMENT SERVICE OPPORTUNITIES'), findsOneWidget);
+    expect(find.text('Urban Infrastructure'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Pulse'), findsOneWidget);
+  });
+
+  testWidgets('CiviSpeak home screen renders and filters issues', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
+
+    expect(find.text('CiviSpeak'), findsOneWidget);
+    expect(find.text('Government Service Opportunities'), findsOneWidget);
     expect(find.text('Report Issue'), findsOneWidget);
+
+    final homeScrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Streetlight outage near Central Park'),
+      250,
+      scrollable: homeScrollable,
+    );
     expect(find.text('Streetlight outage near Central Park'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ChoiceChip, 'Roads'),
+      -250,
+      scrollable: homeScrollable,
+    );
     await tester.tap(find.widgetWithText(ChoiceChip, 'Roads'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Pothole forming on Main Avenue'),
+      250,
+      scrollable: homeScrollable,
+    );
     expect(find.text('Pothole forming on Main Avenue'), findsOneWidget);
     expect(find.text('Streetlight outage near Central Park'), findsNothing);
   });
@@ -22,7 +57,7 @@ void main() {
   testWidgets('Can submit a new civic issue report', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp());
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
 
     await tester.tap(find.text('Report Issue'));
     await tester.pumpAndSettle();
@@ -43,13 +78,18 @@ void main() {
     await tester.tap(find.text('Submit Report'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Broken park bench'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Broken park bench'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches between all four tabs', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CiviSpeakApp());
+    await tester.pumpWidget(const CiviSpeakApp(showSplash: false));
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
