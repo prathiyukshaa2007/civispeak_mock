@@ -13,12 +13,14 @@ class RequestsScreen extends StatefulWidget {
     required this.onToggleUpvote,
     required this.onOpenDetail,
     required this.onReportIssue,
+    this.onOpenSearch,
   });
 
   final List<CivicIssue> issues;
   final ValueChanged<String> onToggleUpvote;
   final ValueChanged<CivicIssue> onOpenDetail;
   final VoidCallback onReportIssue;
+  final VoidCallback? onOpenSearch;
 
   @override
   State<RequestsScreen> createState() => _RequestsScreenState();
@@ -64,6 +66,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
         ),
         actions: [
+          if (widget.onOpenSearch != null)
+            IconButton(
+              onPressed: widget.onOpenSearch,
+              tooltip: 'Search',
+              icon: const Icon(
+                Icons.search_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.icon(

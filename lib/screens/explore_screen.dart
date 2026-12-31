@@ -20,6 +20,7 @@ class ExploreScreen extends StatefulWidget {
     required this.onOpenDetail,
     this.opportunities,
     this.onPostOpportunity,
+    this.onOpenSearch,
   });
 
   final List<CivicIssue> issues;
@@ -27,6 +28,7 @@ class ExploreScreen extends StatefulWidget {
   final ValueChanged<CivicIssue> onOpenDetail;
   final List<LanguageOpportunity>? opportunities;
   final VoidCallback? onPostOpportunity;
+  final VoidCallback? onOpenSearch;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -103,6 +105,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
         ),
         actions: [
+          if (widget.onOpenSearch != null)
+            IconButton(
+              onPressed: widget.onOpenSearch,
+              tooltip: 'Search',
+              icon: const Icon(
+                Icons.search_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+            ),
           if (widget.onPostOpportunity != null)
             Padding(
               padding: const EdgeInsets.only(right: 6),

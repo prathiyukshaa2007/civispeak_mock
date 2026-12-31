@@ -411,4 +411,40 @@ void main() {
     expect(find.textContaining('Requested:'), findsWidgets);
     expect(find.textContaining('Updated:'), findsWidgets);
   });
+
+  testWidgets('App-wide search filters opportunities by title and language', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.byTooltip('Search').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search CiviSpeak'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Town Hall',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Town Hall Speaking Circle'), findsOneWidget);
+    expect(find.text('Public Form & Letter Workshop'), findsNothing);
+
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Multilingual'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Civic Vocabulary & Rights Club'), findsOneWidget);
+    expect(find.text('Town Hall Speaking Circle'), findsNothing);
+  });
 }

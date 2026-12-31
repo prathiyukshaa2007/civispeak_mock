@@ -12,6 +12,7 @@ import 'post_opportunity_screen.dart';
 import 'profile_screen.dart';
 import 'report_issue_screen.dart';
 import 'requests_screen.dart';
+import 'search_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -89,6 +90,19 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _openSearch() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          opportunities: _opportunities,
+          issues: _issues,
+          onToggleUpvote: _toggleUpvote,
+          onOpenIssueDetail: _openIssueDetail,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openIssueDetail(CivicIssue issue) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -122,6 +136,7 @@ class _MainShellState extends State<MainShell> {
         onOpenDetail: _openIssueDetail,
         onReportIssue: _openReportIssue,
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
+        onOpenSearch: _openSearch,
       ),
       ExploreScreen(
         issues: _issues,
@@ -129,17 +144,20 @@ class _MainShellState extends State<MainShell> {
         onToggleUpvote: _toggleUpvote,
         onOpenDetail: _openIssueDetail,
         onPostOpportunity: _openPostOpportunity,
+        onOpenSearch: _openSearch,
       ),
       RequestsScreen(
         issues: _issues,
         onToggleUpvote: _toggleUpvote,
         onOpenDetail: _openIssueDetail,
         onReportIssue: _openReportIssue,
+        onOpenSearch: _openSearch,
       ),
       ProfileScreen(
         issues: _issues,
         onOpenRequests: () => setState(() => _selectedIndex = 2),
         onReportIssue: _openReportIssue,
+        onOpenSearch: _openSearch,
       ),
     ];
 

@@ -16,6 +16,7 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenDetail,
     required this.onReportIssue,
     this.onNavigateTab,
+    this.onOpenSearch,
   });
 
   final List<CivicIssue> issues;
@@ -23,6 +24,7 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<CivicIssue> onOpenDetail;
   final VoidCallback onReportIssue;
   final ValueChanged<int>? onNavigateTab;
+  final VoidCallback? onOpenSearch;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -96,6 +98,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          if (widget.onOpenSearch != null)
+            IconButton(
+              onPressed: widget.onOpenSearch,
+              tooltip: 'Search',
+              icon: const Icon(
+                Icons.search_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(

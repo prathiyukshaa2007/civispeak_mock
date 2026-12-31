@@ -13,11 +13,13 @@ class ProfileScreen extends StatefulWidget {
     required this.issues,
     required this.onOpenRequests,
     required this.onReportIssue,
+    this.onOpenSearch,
   });
 
   final List<CivicIssue> issues;
   final VoidCallback onOpenRequests;
   final VoidCallback onReportIssue;
+  final VoidCallback? onOpenSearch;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -102,6 +104,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
         ),
         actions: [
+          if (widget.onOpenSearch != null)
+            IconButton(
+              onPressed: widget.onOpenSearch,
+              tooltip: 'Search',
+              icon: const Icon(
+                Icons.search_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: IconButton.filledTonal(
