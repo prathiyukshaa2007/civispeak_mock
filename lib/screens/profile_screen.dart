@@ -5,6 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../models/civic_issue.dart';
 import '../services/auth_service.dart';
 import 'auth/login_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -63,6 +64,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _openEditProfile(BuildContext context) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const EditProfileScreen()),
+    );
+
+    if (saved != true || !context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.check_circle_rounded, color: AppTheme.skyBlue, size: 18),
+            SizedBox(width: 8),
+            Text('Profile updated successfully.'),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -71,6 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final displayName = user?.name ?? 'Civic Member';
     final displayDistrict = user?.district ?? 'Downtown District';
     final displayEmail = user?.email ?? 'citizen@civispeak.org';
+    final avatarPreset = ProfileAvatarPresets.at(user?.avatarIndex ?? 0);
 
     return Scaffold(
       appBar: AppBar(
@@ -79,6 +101,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           'Profile',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 21),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton.filledTonal(
+              tooltip: 'Edit Profile',
+              onPressed: () => _openEditProfile(context),
+              style: IconButton.styleFrom(
+                backgroundColor: AppTheme.softBlue,
+                foregroundColor: AppTheme.primaryBlue,
+              ),
+              icon: const Icon(Icons.edit_rounded, size: 20),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
@@ -108,21 +144,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: const Color(0x2EFFFFFF),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0x66FFFFFF),
-                          width: 2,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        size: 32,
-                        color: AppTheme.white,
+                    GestureDetector(
+                      onTap: () => _openEditProfile(context),
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: avatarPreset.background,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xAAFFFFFF),
+                                width: 2.5,
+                              ),
+                            ),
+                            child: Icon(
+                              avatarPreset.icon,
+                              size: 32,
+                              color: AppTheme.white,
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: AppTheme.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppTheme.deepBlue,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_rounded,
+                                size: 12,
+                                color: AppTheme.primaryBlue,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -210,6 +274,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Column(
               children: [
+                _ActionTile(
+                  icon: Icons.edit_outlined,
+                  title: 'Edit Account Details',
+                  subtitle: 'Update your name, email, and profile image',
+                  onTap: () => _openEditProfile(context),
+                ),
+                Divider(height: 1, color: colorScheme.outlineVariant),
                 _ActionTile(
                   icon: Icons.assignment_rounded,
                   title: 'View My Requests',

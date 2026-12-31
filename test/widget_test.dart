@@ -252,4 +252,41 @@ void main() {
     expect(find.text('Outcome'), findsOneWidget);
     expect(find.text('Urban Infrastructure'), findsOneWidget);
   });
+
+  testWidgets('Can edit user profile details from Profile screen', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      CiviSpeakApp(showSplash: false, authService: _signedInAuth()),
+    );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Civic Member'), findsOneWidget);
+    expect(find.text('citizen@civispeak.org'), findsOneWidget);
+
+    await tester.tap(find.text('Edit Account Details'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Jordan Lee',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'jordan@civispeak.org',
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Save Changes'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jordan Lee'), findsOneWidget);
+    expect(find.text('jordan@civispeak.org'), findsOneWidget);
+  });
 }
